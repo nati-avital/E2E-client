@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { todayWorkout } from "../data";
+import { computeAdjustments, plannedWeight, saveWorkout } from "../store";
 import { CheckIcon, MinusIcon, PlusIcon, SkipIcon, SparkIcon, XIcon } from "../components/Icons";
 
 type Phase = "set" | "rest" | "rpe" | "summary";
@@ -27,7 +28,7 @@ export default function Workout({ onClose, onComplete }: Props) {
   const [phase, setPhase] = useState<Phase>("set");
   const [rest, setRest] = useState(REST_SECONDS);
   const [rpe, setRpe] = useState<number | null>(null);
-  const [weights, setWeights] = useState(() => exercises.map((e) => e.weight));
+  const [weights, setWeights] = useState(() => exercises.map((e) => plannedWeight(e.id, e.weight)));
   const [reps, setReps] = useState(() => exercises.map((e) => e.reps));
   const [log, setLog] = useState<{ ex: number; weight: number; reps: number }[]>([]);
 
@@ -85,18 +86,8 @@ export default function Workout({ onClose, onComplete }: Props) {
 
   const adjustments = useMemo(() => {
     if (rpe === null) return [];
-    if (rpe <= 6)
-      return [
-        "סקוואט: +5 ק״ג באימון הבא (היה לך מרווח גדול)",
-        "דדליפט רומני: +2.5 ק״ג",
-        "נוסף סט רביעי למכרע ההליכה",
-      ];
-    if (rpe <= 8)
-      return ["סקוואט: +2.5 ק״ג באימון הבא", "שאר התרגילים נשארים – מגדילים חזרות בהדרגה"];
-    return [
-      "המשקלים נשארים כמו היום",
-      "אם גם האימון הבא ידורג 9 ומעלה – נכניס שבוע הורדת עומס (Deload)",
-    ];
+    const { changes, notes } = computeAdjustments(rpe);
+    return [...changes.map((c) => c.text), ...notes];
   }, [rpe]);
 
   const progress = Math.round((doneSets / totalSets) * 100);
@@ -229,6 +220,11 @@ export default function Workout({ onClose, onComplete }: Props) {
             className="btn btn-primary btn-block btn-lg"
             disabled={rpe === null}
             onClick={() => {
+              if (rpe === null) return;
+              saveWorkout(
+                log.map((l) => ({ ex: exercises[l.ex].id, weight: l.weight, reps: l.reps })),
+                rpe,
+              );
               setPhase("summary");
               onComplete();
             }}
@@ -268,7 +264,7 @@ export default function Workout({ onClose, onComplete }: Props) {
               ))}
             </ul>
           </section>
-          <p className="muted small">האימון נכתב גם ל-Apple Health / Health Connect.</p>
+          <p className="muted small">האימון נשמר במכשיר הזה.</p>
           <button className="btn btn-primary btn-block btn-lg" onClick={onClose}>
             חזרה למסך הבית
           </button>

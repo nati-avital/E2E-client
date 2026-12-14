@@ -64,7 +64,7 @@ interface BarChartProps {
 export function BarChart({ data, unit, height = 150 }: BarChartProps) {
   const width = 320;
   const pad = { top: 22, bottom: 22, side: 6 };
-  const max = Math.max(...data.map((d) => d.value)) * 1.1;
+  const max = Math.max(...data.map((d) => d.value), 0.1) * 1.1;
   const slot = (width - pad.side * 2) / data.length;
   const barW = slot * 0.56;
   const innerH = height - pad.top - pad.bottom;

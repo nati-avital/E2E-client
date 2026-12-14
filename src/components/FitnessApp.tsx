@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { trainedToday, useStore } from "../store";
 import type { Design } from "../themes";
 import Home from "../screens/Home";
 import Workout from "../screens/Workout";
@@ -42,7 +43,7 @@ export default function FitnessApp({ design }: { design: Design }) {
   const [tab, setTab] = useState<Tab>("home");
   const [workoutOpen, setWorkoutOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
-  const [completedToday, setCompletedToday] = useState(false);
+  const completedToday = trainedToday(useStore());
 
   return (
     <div className={`app theme-${design.id}`} dir="rtl" lang="he">
@@ -79,7 +80,7 @@ export default function FitnessApp({ design }: { design: Design }) {
 
       {workoutOpen && (
         <div className="overlay">
-          <Workout onClose={() => setWorkoutOpen(false)} onComplete={() => setCompletedToday(true)} />
+          <Workout onClose={() => setWorkoutOpen(false)} onComplete={() => {}} />
         </div>
       )}
       {onboardingOpen && (

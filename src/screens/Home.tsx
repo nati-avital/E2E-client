@@ -1,5 +1,6 @@
 import type { HomeLayout } from "../themes";
-import { readiness, todayWorkout, user, week } from "../data";
+import { readiness, todayWorkout, user } from "../data";
+import { useStore, weekStrip, weeklyStreak } from "../store";
 import { Ring } from "../components/Charts";
 import { CheckIcon, ClockIcon, FlameIcon, HeartIcon, MoonIcon, PlayIcon, PulseIcon, SparkIcon } from "../components/Icons";
 
@@ -12,6 +13,7 @@ interface Props {
 }
 
 function WeekStrip({ completedToday }: { completedToday: boolean }) {
+  const week = weekStrip(useStore());
   return (
     <div className="week-strip" aria-label="השבוע שלך">
       {week.map((d) => {
@@ -105,15 +107,20 @@ function CoachNudge({ onAskCoach }: { onAskCoach: () => void }) {
 }
 
 export default function Home({ layout, designId, completedToday, onStart, onAskCoach }: Props) {
+  const store = useStore();
+  const now = new Date();
+  const hour = now.getHours();
+  const hello = hour < 5 ? "לילה טוב" : hour < 12 ? "בוקר טוב" : hour < 18 ? "צהריים טובים" : "ערב טוב";
+  const dateText = now.toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" });
   const greeting = (
     <header className="home-header">
       <div>
-        <p className="muted small">יום שלישי, 15 בדצמבר</p>
-        <h1 className="greeting">בוקר טוב, {user.name}</h1>
+        <p className="muted small">{dateText}</p>
+        <h1 className="greeting">{hello}, {user.name}</h1>
       </div>
-      <div className="streak" title="רצף ימים">
+      <div className="streak" title="רצף שבועות שבהם הושג יעד האימונים">
         <FlameIcon size={16} />
-        {user.streakDays}
+        {weeklyStreak(store)}
       </div>
     </header>
   );

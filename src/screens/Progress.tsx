@@ -1,12 +1,25 @@
-import { bodyWeight, records, weeklyVolume } from "../data";
+import { useState } from "react";
+import { addBodyWeight, personalRecords, useStore, weeklyVolume as calcVolume, workoutCount } from "../store";
 import { BarChart, Sparkline } from "../components/Charts";
 import { TrophyIcon } from "../components/Icons";
 
 export default function Progress() {
-  const first = weeklyVolume[0].value;
+  const store = useStore();
+  const [input, setInput] = useState("");
+  const weeklyVolume = calcVolume(store);
+  const records = personalRecords(store);
+  const bodyWeight = store.bodyWeights.map((b) => b.kg);
   const last = weeklyVolume[weeklyVolume.length - 1].value;
-  const growth = Math.round(((last - first) / first) * 100);
-  const wDelta = (bodyWeight[bodyWeight.length - 1] - bodyWeight[0]).toFixed(1);
+  const firstActive = weeklyVolume.find((w) => w.value > 0)?.value ?? 0;
+  const growth = firstActive > 0 ? Math.round(((last - firstActive) / firstActive) * 100) : null;
+  const wDelta = bodyWeight.length > 1 ? (bodyWeight[bodyWeight.length - 1] - bodyWeight[0]).toFixed(1) : null;
+  const submitWeight = () => {
+    const kg = parseFloat(input.replace(",", "."));
+    if (Number.isFinite(kg)) {
+      addBodyWeight(kg);
+      setInput("");
+    }
+  };
 
   return (
     <div className="screen-inner">
@@ -26,12 +39,20 @@ export default function Progress() {
               {last.toFixed(1)} <span className="unit">טון</span>
             </p>
           </div>
-          <span className="delta up">
-            <bdi dir="ltr">+{growth}%</bdi> מתחילת התוכנית
-          </span>
+          {growth !== null && (
+            <span className={`delta ${growth >= 0 ? "up" : ""}`}>
+              <bdi dir="ltr">
+                {growth >= 0 ? "+" : ""}
+                {growth}%
+              </bdi>{" "}
+              מהשבוע הראשון
+            </span>
+          )}
         </div>
         <BarChart data={weeklyVolume} unit="טון" />
-        <p className="muted small">שבוע 4 היה שבוע הורדת עומס מתוכנן.</p>
+        {workoutCount(store) === 0 && (
+          <p className="muted small">עדיין אין אימונים. אחרי האימון הראשון הנפח יופיע כאן.</p>
+        )}
       </section>
 
       <section className="card">
@@ -39,18 +60,40 @@ export default function Progress() {
           <div>
             <p className="eyebrow">משקל גוף</p>
             <p className="big-number">
-              {bodyWeight[bodyWeight.length - 1]} <span className="unit">ק״ג</span>
+              {bodyWeight.length ? bodyWeight[bodyWeight.length - 1] : "—"} <span className="unit">ק״ג</span>
             </p>
           </div>
-          <span className="delta">
-            <bdi dir="ltr">{wDelta}</bdi> ק״ג ב-8 שבועות
-          </span>
+          {wDelta !== null && (
+            <span className="delta">
+              <bdi dir="ltr">{wDelta}</bdi> ק״ג מאז השקילה הראשונה
+            </span>
+          )}
         </div>
-        <Sparkline values={bodyWeight} />
+        {bodyWeight.length > 1 && <Sparkline values={bodyWeight} />}
+        <form
+          className="weight-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submitWeight();
+          }}
+        >
+          <input
+            className="weight-input"
+            inputMode="decimal"
+            placeholder="משקל היום (ק״ג)"
+            aria-label="משקל גוף בק״ג"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+          />
+          <button className="btn btn-secondary" type="submit">
+            הוספה
+          </button>
+        </form>
       </section>
 
       <section className="card">
         <p className="eyebrow">שיאים אישיים</p>
+        {records.length === 0 && <p className="muted small">שיאים יופיעו כאן אחרי האימון הראשון.</p>}
         <ul className="records">
           {records.map((r) => (
             <li key={r.name}>

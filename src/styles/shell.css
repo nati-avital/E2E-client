@@ -362,10 +362,35 @@ button {
     display: none;
   }
 
+  .shell-single {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .shell-single .single {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+    gap: 8px;
+  }
+
+  .shell-single .stage {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .shell-single .design-notes {
+    display: none;
+  }
+
   .single .phone {
     width: 100%;
-    height: calc(100dvh - 118px);
-    min-height: 600px;
+    height: 100%;
+    min-height: 0;
     padding: 0;
     border-radius: 0;
     background: none;
@@ -394,5 +419,40 @@ button {
 
   .phone-sm {
     zoom: 0.78;
+  }
+}
+
+/* בנייד האפליקציה תופסת את כל המסך: בלי שעון מזויף ועם אזורי מגע בטוחים */
+@media (max-width: 560px) {
+  .app .status-bar {
+    display: none;
+  }
+
+  .app .tabbar {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app .screen-inner {
+    padding-top: 16px;
+  }
+
+  .app .btn,
+  .app .icon-btn,
+  .app .tab {
+    min-height: 44px;
+  }
+
+  .app input {
+    font-size: 16px; /* מונע זום אוטומטי ב-iOS */
+  }
+
+  .view-toggle button {
+    min-height: 36px;
+  }
+}
+
+@media (max-width: 560px) and (max-height: 640px) {
+  .shell-header {
+    display: none;
   }
 }

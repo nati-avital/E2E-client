@@ -1402,3 +1402,9 @@
     transition: none !important;
   }
 }
+
+.weight-form { display: flex; gap: 8px; margin-top: 12px; }
+.weight-input {
+  flex: 1; min-width: 0; padding: 10px 12px; font: inherit; color: inherit;
+  background: transparent; border: 1px solid var(--ring-track, rgba(128,128,128,.35)); border-radius: 12px;
+}
