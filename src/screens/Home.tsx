@@ -1,4 +1,5 @@
 import { Ring } from "../components/Charts";
+import Runner from "../components/Runner";
 import { CheckIcon, ClockIcon, FlameIcon, PlayIcon } from "../components/Icons";
 import {
   doneThisWeek,
@@ -38,6 +39,7 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
   return (
     <div className="screen-inner home home-ring">
       <header className="home-header">
+        <Runner />
         <div>
           <p className="muted small">{dateText}</p>
           <h1 className="greeting">{name ? `${hello}, ${name}` : hello}</h1>

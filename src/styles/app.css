@@ -1571,3 +1571,99 @@
   border: 1px solid #dadce0;
   font-weight: 600;
 }
+
+/* ----- רץ ברקע מסך הבית ----- */
+.home-header {
+  position: relative;
+}
+.home-header > :not(.runner-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+.runner-backdrop {
+  position: absolute;
+  top: -14px;
+  left: -8px;
+  width: 190px;
+  height: 142px;
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+}
+.runner-backdrop line,
+.runner-backdrop circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.runner-backdrop .rn-head {
+  fill: var(--accent);
+}
+.runner-backdrop .rn-ground {
+  stroke-width: 2;
+  stroke-dasharray: 10 14;
+  opacity: 0.6;
+  animation: rn-ground 0.5s linear infinite;
+}
+.runner-backdrop .rn-streaks line {
+  stroke-width: 2;
+  opacity: 0.5;
+  animation: rn-streak 0.9s linear infinite;
+}
+.runner-backdrop .rn-streaks line:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.runner-backdrop .rn-streaks line:nth-child(3) {
+  animation-delay: -0.6s;
+}
+.rn-body {
+  animation: rn-bob 0.35s ease-in-out infinite alternate;
+}
+.rn-thigh,
+.rn-shin,
+.rn-arm,
+.rn-fore {
+  animation-duration: 0.7s;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  animation-timing-function: ease-in-out;
+}
+.rn-thigh { animation-name: rn-thigh; }
+.rn-shin { animation-name: rn-shin; }
+.rn-arm { animation-name: rn-arm; }
+.rn-fore { animation-name: rn-fore; }
+.rn-b { animation-delay: -0.7s; }
+@keyframes rn-thigh {
+  from { transform: rotate(-38deg); }
+  to { transform: rotate(40deg); }
+}
+@keyframes rn-shin {
+  from { transform: rotate(5deg); }
+  to { transform: rotate(-70deg); }
+}
+@keyframes rn-arm {
+  from { transform: rotate(40deg); }
+  to { transform: rotate(-45deg); }
+}
+@keyframes rn-fore {
+  from { transform: rotate(-30deg); }
+  to { transform: rotate(-70deg); }
+}
+@keyframes rn-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+@keyframes rn-ground {
+  to { stroke-dashoffset: -24; }
+}
+@keyframes rn-streak {
+  from { transform: translateX(14px); opacity: 0; }
+  30% { opacity: 0.6; }
+  to { transform: translateX(-46px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .runner-backdrop * {
+    animation: none !important;
+  }
+}
