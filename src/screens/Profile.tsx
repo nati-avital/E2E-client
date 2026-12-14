@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { allMuscles } from "../data";
-import { exportJson, getProgram, resetAll, setName, useStore } from "../store";
+import { ADDRESS_OPTIONS, useG } from "../gender";
+import { exportJson, getProgram, resetAll, setAddress, setName, useStore } from "../store";
 import { signInWithEmail, signOut, syncEnabled, useSync } from "../sync";
 import { ChevronIcon } from "../components/Icons";
 
 function SyncCard() {
+  const g = useG();
   const sync = useSync();
   const [email, setEmail] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -27,7 +29,7 @@ function SyncCard() {
           onSubmit={async (e) => {
             e.preventDefault();
             const err = await signInWithEmail(email.trim());
-            setMsg(err ?? "שלחנו קישור כניסה למייל. פתחי אותו במכשיר הזה.");
+            setMsg(err ?? `שלחנו קישור כניסה למייל. ${g("פתחי", "פתח", "פתחו")} אותו במכשיר הזה.`);
           }}
         >
           <input
@@ -53,6 +55,7 @@ function SyncCard() {
 export default function Profile({ onEditPlan, onEditQuiz }: { onEditPlan: () => void; onEditQuiz: () => void }) {
   const store = useStore();
   const program = getProgram(store);
+  const g = useG();
   const [name, setNameInput] = useState(store.profile.name);
   const saved = name.trim() === store.profile.name;
 
@@ -92,6 +95,22 @@ export default function Profile({ onEditPlan, onEditQuiz }: { onEditPlan: () => 
       </section>
 
       <section className="card">
+        <p className="eyebrow">לשון הפנייה</p>
+        <div className="segmented" role="radiogroup" aria-label="לשון הפנייה">
+          {ADDRESS_OPTIONS.map((o) => (
+            <button
+              key={o.id}
+              className={store.profile.address === o.id ? "is-active" : ""}
+              aria-pressed={store.profile.address === o.id}
+              onClick={() => setAddress(o.id)}
+            >
+              {o.title}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="card">
         <p className="eyebrow">התוכנית שלי</p>
         <ul className="settings">
           {program.workouts.map((w) => (
@@ -120,7 +139,7 @@ export default function Profile({ onEditPlan, onEditQuiz }: { onEditPlan: () => 
         </p>
         <p className="muted small">
           {{ muscle: "בניית שריר", strength: "התחזקות", health: "בריאות ותנועתיות", "": "" }[store.profile.goal]} ·{" "}
-          {{ beginner: "מתחילה", intermediate: "בינונית", advanced: "מתקדמת" }[store.profile.level]} ·{" "}
+          {{ beginner: g("מתחילה", "מתחיל", "מתחילים"), intermediate: g("בינונית", "בינוני", "רמה בינונית"), advanced: g("מתקדמת", "מתקדם", "רמה מתקדמת") }[store.profile.level]} ·{" "}
           {{ none: "ללא ציוד", home: "ציוד ביתי", gym: "חדר כושר" }[store.profile.equipment]} · {store.profile.minutes} דקות
         </p>
         <button className="btn btn-secondary btn-block" onClick={onEditPlan}>

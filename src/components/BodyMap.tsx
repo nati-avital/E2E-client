@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { allMuscles } from "../data";
+import { useG } from "../gender";
 
 interface Props {
   selected: string[];
@@ -60,6 +61,7 @@ function Silhouette() {
 }
 
 export default function BodyMap({ selected, onToggle }: Props) {
+  const g = useG();
   const [view, setView] = useState<"front" | "back">("front");
   const [focus, setFocus] = useState<string | null>(null);
   const toggle = (id: string) => {
@@ -151,7 +153,7 @@ export default function BodyMap({ selected, onToggle }: Props) {
       <p className="body-hint" aria-live="polite">
         {focus
           ? `${nameOf(focus)} · ${selected.includes(focus) ? "נבחר" : "לא נבחר"}`
-          : "לחצי על שריר כדי לבחור אותו"}
+          : g("לחצי על שריר כדי לבחור אותו", "לחץ על שריר כדי לבחור אותו", "לחצו על שריר כדי לבחור אותו")}
       </p>
     </div>
   );

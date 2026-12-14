@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ProgramWorkout } from "../data";
 import { plannedWeight, prepareWorkout, saveWorkout, swapExercise } from "../store";
 import type { Exercise } from "../data";
+import { useG } from "../gender";
 import { CheckIcon, MinusIcon, PlusIcon, SkipIcon, SparkIcon, XIcon } from "../components/Icons";
 
 type Phase = "set" | "rest" | "rpe" | "summary";
@@ -24,6 +25,7 @@ interface Props {
 }
 
 export default function Workout({ workout, onClose, onComplete }: Props) {
+  const g = useG();
   const [exercises, setExercises] = useState<Exercise[]>(workout.exercises);
   const [summaryNotes, setSummaryNotes] = useState<string[]>([]);
   const [swapMsg, setSwapMsg] = useState<string | null>(null);
@@ -164,7 +166,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
 
           {ex.unit === "ק״ג" && weights[exIndex] === 0 && (
             <p className="muted small">
-              עוד לא תיעדת את התרגיל הזה. התחילי במשקל שמאפשר לסיים את כל החזרות ולהשאיר עוד 2 חזרות בכוח.
+              עוד לא תיעדת את התרגיל הזה. {g("התחילי", "התחל", "התחילו")} במשקל שמאפשר לסיים את כל החזרות ולהשאיר עוד 2 חזרות בכוח.
             </p>
           )}
           <p className="tip">

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { BALANCED_MUSCLES, DAY_OPTIONS, allMuscles, buildProgram, type Equip, type Goal, type Level, type Limit } from "../data";
 import BodyMap from "../components/BodyMap";
 import { CheckIcon, XIcon } from "../components/Icons";
+import { ADDRESS_OPTIONS, pick } from "../gender";
 import { planOptions, setupPlan, useStore, type Profile } from "../store";
 
 interface Props {
@@ -14,11 +15,6 @@ const goals: { id: Goal; title: string; sub: string }[] = [
   { id: "strength", title: "להתחזק", sub: "פחות חזרות ומשקלים כבדים יותר" },
   { id: "health", title: "תנועתיות ובריאות כללית", sub: "יותר חזרות, עומס מתון" },
 ];
-const levels: { id: Level; title: string; sub: string }[] = [
-  { id: "beginner", title: "מתחילה", sub: "חדשה או חוזרת אחרי הפסקה. מתחילים בהדרגה" },
-  { id: "intermediate", title: "בינונית", sub: "מתאמנת באופן קבוע חצי שנה ויותר" },
-  { id: "advanced", title: "מתקדמת", sub: "מתאמנת שנים ומכירה את התרגילים" },
-];
 const equipments: { id: Equip; title: string; sub: string }[] = [
   { id: "none", title: "ללא ציוד", sub: "רק משקל הגוף" },
   { id: "home", title: "בבית עם ציוד בסיסי", sub: "משקולות יד, גומיות, מתח" },
@@ -30,7 +26,7 @@ const limitOptions: { id: Limit; title: string }[] = [
   { id: "shoulders", title: "כתפיים" },
 ];
 const MINUTES = [20, 30, 45, 60];
-const STEPS = 5;
+const STEPS = 6;
 
 function Choice({ on, onClick, title, sub }: { on: boolean; onClick: () => void; title: string; sub?: string }) {
   return (
@@ -61,13 +57,19 @@ export default function Onboarding({ onClose }: Props) {
   const [days, setDays] = useState(store.days);
   const [muscles, setMuscles] = useState<string[]>(store.muscles);
 
+  const g = (f: string, m: string, n: string = f) => pick(p.address, f, m, n);
+  const levels: { id: Level; title: string; sub: string }[] = [
+    { id: "beginner", title: g("מתחילה", "מתחיל", "מתחילים"), sub: "חדשים או חוזרים אחרי הפסקה. מתחילים בהדרגה" },
+    { id: "intermediate", title: g("בינונית", "בינוני", "רמה בינונית"), sub: g("מתאמנת באופן קבוע חצי שנה ויותר", "מתאמן באופן קבוע חצי שנה ויותר", "מתאמנים באופן קבוע חצי שנה ויותר") },
+    { id: "advanced", title: g("מתקדמת", "מתקדם", "רמה מתקדמת"), sub: g("מתאמנת שנים ומכירה את התרגילים", "מתאמן שנים ומכיר את התרגילים", "מתאמנים שנים ומכירים את התרגילים") },
+  ];
   const toggleLimit = (l: Limit) =>
     setP((x) => ({ ...x, limits: x.limits.includes(l) ? x.limits.filter((v) => v !== l) : [...x.limits, l] }));
   const toggleMuscle = (id: string) =>
     setMuscles((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
 
   const preview = buildProgram(muscles, days, { ...planOptions(store), equipment: p.equipment, limits: p.limits, minutes: p.minutes, goal: p.goal || "muscle", level: p.level, swaps: {} });
-  const canNext = step === 3 ? p.consent : step === 4 ? muscles.length > 0 : true;
+  const canNext = step === 4 ? p.consent : step === 5 ? muscles.length > 0 : true;
 
   const finish = () => {
     setupPlan(p, muscles, days);
@@ -91,6 +93,14 @@ export default function Onboarding({ onClose }: Props) {
 
       <div className="picker-body">
         {step === 0 && (
+          <Step title="איך לפנות אליך?" hint="נשתמש בזה בכל הטקסטים באפליקציה. אפשר לשנות בכל רגע בפרופיל.">
+            {ADDRESS_OPTIONS.map((o) => (
+              <Choice key={o.id} on={p.address === o.id} onClick={() => setP({ ...p, address: o.id })} title={o.title} sub={o.example} />
+            ))}
+          </Step>
+        )}
+
+        {step === 1 && (
           <Step title="מה המטרה שלך?" hint="נבנה תוכנית שמתאימה לה. זה לוקח כשתי דקות.">
             <input
               className="weight-input"
@@ -106,7 +116,7 @@ export default function Onboarding({ onClose }: Props) {
           </Step>
         )}
 
-        {step === 1 && (
+        {step === 2 && (
           <Step title="רמה וציוד" hint="התוכנית תכלול רק תרגילים שאפשר לבצע עם מה שיש לך.">
             {levels.map((l) => (
               <Choice key={l.id} on={p.level === l.id} onClick={() => setP({ ...p, level: l.id })} title={l.title} sub={l.sub} />
@@ -118,7 +128,7 @@ export default function Onboarding({ onClose }: Props) {
           </Step>
         )}
 
-        {step === 2 && (
+        {step === 3 && (
           <Step title="כמה זמן יש לך?" hint="אפשר לשנות בכל רגע. אם אין זמן, האימון יכלול פחות תרגילים.">
             <p className="eyebrow">דקות לאימון</p>
             <div className="chips">
@@ -139,8 +149,8 @@ export default function Onboarding({ onClose }: Props) {
           </Step>
         )}
 
-        {step === 3 && (
-          <Step title="מגבלות ובריאות" hint="נימנע מתרגילים שעלולים להכביד על האזורים שתסמני.">
+        {step === 4 && (
+          <Step title="מגבלות ובריאות" hint={`נימנע מתרגילים שעלולים להכביד על האזורים ש${g("תסמני", "תסמן", "תסמנו")}.`}>
             <div className="chips">
               {limitOptions.map((l) => (
                 <button key={l.id} className={`muscle-chip ${p.limits.includes(l.id) ? "is-on" : ""}`} aria-pressed={p.limits.includes(l.id)} onClick={() => toggleLimit(l.id)}>
@@ -151,17 +161,17 @@ export default function Onboarding({ onClose }: Props) {
             <label className="consent">
               <input type="checkbox" checked={p.consent} onChange={(e) => setP({ ...p, consent: e.target.checked })} />
               <span className="small">
-                אני מצהירה שאין לי מגבלה רפואית שמונעת פעילות גופנית, או שנוועצתי ברופא. ידוע לי שהאפליקציה אינה מכשיר רפואי ואינה
+                {g("אני מצהירה", "אני מצהיר", "אני מצהיר/ה")} שאין לי מגבלה רפואית שמונעת פעילות גופנית, או שנוועצתי ברופא. ידוע לי שהאפליקציה אינה מכשיר רפואי ואינה
                 מספקת אבחון או טיפול, ושכאב, סחרחורת או לחץ בחזה מחייבים לעצור ולפנות לאיש מקצוע.
               </span>
             </label>
           </Step>
         )}
 
-        {step === 4 && (
+        {step === 5 && (
           <>
             <h1 className="screen-title">אילו שרירים לחזק?</h1>
-            <p className="muted small">לחצי על הגוף, או בחרי תוכנית מאוזנת לכל הגוף.</p>
+            <p className="muted small">{g("לחצי", "לחץ", "לחצו")} על הגוף, או {g("בחרי", "בחר", "בחרו")} תוכנית מאוזנת לכל הגוף.</p>
             <button className="btn btn-secondary btn-block" onClick={() => setMuscles(BALANCED_MUSCLES)}>
               תוכנית מאוזנת לכל הגוף
             </button>
@@ -192,11 +202,11 @@ export default function Onboarding({ onClose }: Props) {
         )}
         {step < STEPS - 1 ? (
           <button className="btn btn-primary btn-lg" disabled={!canNext} onClick={() => setStep(step + 1)}>
-            {step === 3 && !p.consent ? "יש לאשר את ההצהרה" : "המשך"}
+            {step === 4 && !p.consent ? "יש לאשר את ההצהרה" : "המשך"}
           </button>
         ) : (
           <button className="btn btn-primary btn-lg" disabled={!canNext || preview.workouts.length === 0} onClick={finish}>
-            {muscles.length === 0 ? "בחרי שריר אחד לפחות" : "בניית התוכנית"}
+            {muscles.length === 0 ? `${g("בחרי", "בחר", "בחרו")} שריר אחד לפחות` : "בניית התוכנית"}
           </button>
         )}
       </footer>

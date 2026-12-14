@@ -3,6 +3,7 @@ import { DAY_OPTIONS, allMuscles, buildProgram, muscleCategories } from "../data
 import { CheckIcon, XIcon } from "../components/Icons";
 import { setPlan, useStore } from "../store";
 import BodyMap from "../components/BodyMap";
+import { useG } from "../gender";
 
 interface Props {
   /** כשחסר, אי אפשר לסגור (בחירה ראשונה) */
@@ -11,6 +12,7 @@ interface Props {
 
 export default function MusclePicker({ onClose }: Props) {
   const store = useStore();
+  const g = useG();
   const [selected, setSelected] = useState<string[]>(store.muscles);
   const [days, setDays] = useState(store.days);
 
@@ -26,7 +28,7 @@ export default function MusclePicker({ onClose }: Props) {
       <header className="picker-head">
         <div>
           <h1 className="screen-title">אילו שרירים לחזק?</h1>
-          <p className="muted small">בחרי מכל קטגוריה. נבנה לך תוכנית אימונים לפי הבחירה.</p>
+          <p className="muted small">{g("בחרי", "בחר", "בחרו")} מכל קטגוריה. נבנה לך תוכנית אימונים לפי הבחירה.</p>
         </div>
         {onClose && (
           <button className="icon-btn" onClick={onClose} aria-label="סגירה">
@@ -84,7 +86,7 @@ export default function MusclePicker({ onClose }: Props) {
           {selected.length > 0 && (
             <p className="muted small">
               {preview.workouts.length < days
-                ? `עם הבחירה הזו נבנו ${preview.workouts.length} אימונים בשבוע. בחרי עוד שרירים כדי להגיע ל-${days}.`
+                ? `עם הבחירה הזו נבנו ${preview.workouts.length} אימונים בשבוע. ${g("בחרי", "בחר", "בחרו")} עוד שרירים כדי להגיע ל-${days}.`
                 : `${preview.name}, בערך ${preview.workouts[0].exercises.length} תרגילים באימון.`}
             </p>
           )}
@@ -100,7 +102,7 @@ export default function MusclePicker({ onClose }: Props) {
             onClose?.();
           }}
         >
-          {selected.length === 0 ? "בחרי שריר אחד לפחות" : `בניית תוכנית (${selected.length} שרירים)`}
+          {selected.length === 0 ? `${g("בחרי", "בחר", "בחרו")} שריר אחד לפחות` : `בניית תוכנית (${selected.length} שרירים)`}
         </button>
       </footer>
     </div>

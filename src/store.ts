@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import type { Address } from "./gender";
 import {
   BALANCED_MUSCLES,
   TRAIN_DAYS,
@@ -66,6 +67,8 @@ export interface State {
 
 export interface Profile {
   name: string;
+  /** לשון הפנייה בטקסטים */
+  address: Address;
   /** ריק = עוד לא מילאה את שאלון ההצטרפות */
   goal: Goal | "";
   level: Level;
@@ -75,7 +78,7 @@ export interface Profile {
   consent: boolean;
 }
 
-const emptyProfile: Profile = { name: "", goal: "", level: "beginner", equipment: "home", minutes: 40, limits: [], consent: false };
+const emptyProfile: Profile = { name: "", address: "n", goal: "", level: "beginner", equipment: "home", minutes: 40, limits: [], consent: false };
 
 /* ───────── שמירה ב-localStorage ───────── */
 
@@ -331,6 +334,10 @@ export function saveWorkout(workout: ProgramWorkout, sets: SetLog[], rpe: number
     notes,
   });
   return notes;
+}
+
+export function setAddress(address: Address): void {
+  commit({ ...state, profile: { ...state.profile, address } });
 }
 
 export function setName(name: string): void {

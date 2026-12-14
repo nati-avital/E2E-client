@@ -1491,3 +1491,18 @@
   flex-direction: column;
   gap: 6px;
 }
+
+/* ----- מסך הבית ----- */
+.hero-workout .btn-lg {
+  margin: 14px 0 6px;
+}
+.week-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.week-card-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
