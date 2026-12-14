@@ -93,6 +93,9 @@ export const muscleCategories: MuscleCategory[] = [
   },
 ];
 
+export const categoryOfMuscle = (muscleId: string): MuscleCategory | undefined =>
+  muscleCategories.find((c) => c.muscles.some((m) => m.id === muscleId));
+
 export const allMuscles: Muscle[] = muscleCategories.flatMap((c) => c.muscles);
 
 export type Equip = "none" | "home" | "gym";

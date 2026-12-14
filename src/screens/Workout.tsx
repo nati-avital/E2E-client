@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ProgramWorkout } from "../data";
 import { plannedWeight, prepareWorkout, saveWorkout, swapExercise } from "../store";
 import type { Exercise } from "../data";
@@ -26,6 +26,7 @@ interface Props {
 
 export default function Workout({ workout, onClose, onComplete }: Props) {
   const g = useG();
+  const startedAt = useRef(Date.now());
   const [exercises, setExercises] = useState<Exercise[]>(workout.exercises);
   const [summaryNotes, setSummaryNotes] = useState<string[]>([]);
   const [swapMsg, setSwapMsg] = useState<string | null>(null);
@@ -252,6 +253,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
                 { ...workout, exercises },
                 log.map((l) => ({ ex: exercises[l.ex].id, weight: l.weight, reps: l.reps })),
                 rpe,
+                Math.round((Date.now() - startedAt.current) / 1000),
               );
               setSummaryNotes(notes);
               setPhase("summary");

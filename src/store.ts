@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { Address } from "./gender";
 import {
   BALANCED_MUSCLES,
+  categoryOfMuscle,
   TRAIN_DAYS,
   allExercises,
   buildProgram,
@@ -36,6 +37,8 @@ export interface WorkoutLog {
   sets: SetLog[];
   rpe: number;
   volumeKg: number;
+  /** משך האימון בשניות (נמדד באפליקציה) */
+  durationSec?: number;
 }
 
 export interface BodyWeightEntry {
@@ -283,7 +286,7 @@ function adapt(workout: ProgramWorkout, sets: SetLog[], rpe: number): Adaptation
 /* ───────── פעולות ───────── */
 
 /** שומר אימון, מתאים את התוכנית ומחזיר את משפטי ההסבר להצגה */
-export function saveWorkout(workout: ProgramWorkout, sets: SetLog[], rpe: number): string[] {
+export function saveWorkout(workout: ProgramWorkout, sets: SetLog[], rpe: number, durationSec?: number): string[] {
   const volumeKg = sets.reduce((sum, s) => (findExercise(s.ex)?.unit === "ק״ג" ? sum + s.weight * s.reps : sum), 0);
   const log: WorkoutLog = {
     id: `${Date.now()}`,
@@ -293,6 +296,7 @@ export function saveWorkout(workout: ProgramWorkout, sets: SetLog[], rpe: number
     sets,
     rpe,
     volumeKg,
+    ...(durationSec ? { durationSec } : {}),
   };
 
   const goal = goalOf(state);
@@ -527,4 +531,70 @@ export function personalRecords(s: State, now = new Date()): RecordRow[] {
 
 export function workoutCount(s: State): number {
   return s.workouts.length;
+}
+
+/* ───────── סטטיסטיקות למסך הבית (הכול מחושב מהאימונים שתועדו) ───────── */
+
+export interface WeekStats {
+  workouts: number;
+  sets: number;
+  volumeKg: number;
+  lastWeekVolumeKg: number;
+  plannedSets: number;
+  /** נפח לכל יום בשבוע (ק״ג), א׳–ש׳ */
+  daily: number[];
+}
+
+export function weekStats(s: State, now = new Date()): WeekStats {
+  const start = startOfWeek(now);
+  const prevStart = new Date(start.getFullYear(), start.getMonth(), start.getDate() - 7);
+  const thisWeek = workoutsInWeek(s, start);
+  const lastWeek = workoutsInWeek(s, prevStart);
+  const daily = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    return thisWeek.filter((w) => sameDay(new Date(w.date), d)).reduce((sum, w) => sum + w.volumeKg, 0);
+  });
+  const plannedSets = getProgram(s).workouts.reduce(
+    (sum, w) => sum + w.exercises.reduce((n, e) => n + e.sets, 0),
+    0,
+  );
+  return {
+    workouts: thisWeek.length,
+    sets: thisWeek.reduce((sum, w) => sum + w.sets.length, 0),
+    volumeKg: thisWeek.reduce((sum, w) => sum + w.volumeKg, 0),
+    lastWeekVolumeKg: lastWeek.reduce((sum, w) => sum + w.volumeKg, 0),
+    plannedSets,
+    daily,
+  };
+}
+
+export interface Totals {
+  workouts: number;
+  sets: number;
+  volumeKg: number;
+  /** סך זמן האימונים שנמדד (שניות) */
+  seconds: number;
+}
+
+export function totals(s: State): Totals {
+  return {
+    workouts: s.workouts.length,
+    sets: s.workouts.reduce((n, w) => n + w.sets.length, 0),
+    volumeKg: s.workouts.reduce((n, w) => n + w.volumeKg, 0),
+    seconds: s.workouts.reduce((n, w) => n + (w.durationSec ?? 0), 0),
+  };
+}
+
+/** כמה סטים בוצעו בכל קטגוריית שרירים ב-28 הימים האחרונים */
+export function categorySets(s: State, now = new Date()): { id: string; name: string; sets: number }[] {
+  const since = now.getTime() - 28 * DAY;
+  const counts = new Map<string, { name: string; sets: number }>();
+  for (const w of s.workouts) {
+    if (new Date(w.date).getTime() < since) continue;
+    for (const set of w.sets) {
+      const cat = categoryOfMuscle(findExercise(set.ex)?.muscle ?? "");
+      if (cat) counts.set(cat.id, { name: cat.name, sets: (counts.get(cat.id)?.sets ?? 0) + 1 });
+    }
+  }
+  return [...counts.entries()].map(([id, v]) => ({ id, ...v })).sort((a, b) => b.sets - a.sets);
 }
