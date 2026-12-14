@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { findExercise, program, allExercises, type ProgramWorkout } from "./data";
+import { TRAIN_DAYS, allExercises, buildProgram, findExercise, type Program, type ProgramWorkout } from "./data";
 
 /* ───────── טיפוסים ───────── */
 
@@ -30,12 +30,16 @@ export interface State {
   /** המשקלים המתוכננים לאימון הבא, לפי מזהה תרגיל */
   planWeights: Record<string, number>;
   profile: { name: string };
+  /** השרירים שהמשתמש בחר לחזק */
+  muscles: string[];
+  /** ימי אימון בשבוע */
+  days: number;
 }
 
 /* ───────── שמירה ב-localStorage ───────── */
 
-const KEY = "e2e:v1";
-const empty: State = { workouts: [], bodyWeights: [], planWeights: {}, profile: { name: "" } };
+const KEY = "e2e:v2"; // v2: איפוס נתוני הבדיקה, וקטלוג שרירים חדש
+const empty: State = { workouts: [], bodyWeights: [], planWeights: {}, profile: { name: "" }, muscles: [], days: 3 };
 
 function load(): State {
   try {
@@ -47,6 +51,8 @@ function load(): State {
       bodyWeights: Array.isArray(parsed.bodyWeights) ? parsed.bodyWeights : [],
       planWeights: parsed.planWeights && typeof parsed.planWeights === "object" ? parsed.planWeights : {},
       profile: { name: typeof parsed.profile?.name === "string" ? parsed.profile.name : "" },
+      muscles: Array.isArray(parsed.muscles) ? parsed.muscles.filter((m) => typeof m === "string") : [],
+      days: typeof parsed.days === "number" && parsed.days >= 2 && parsed.days <= 5 ? parsed.days : 3,
     };
   } catch {
     return empty;
@@ -100,11 +106,20 @@ export function mergeRemote(remote: Partial<State>): void {
     workouts.length === state.workouts.length &&
     bodyWeights.length === state.bodyWeights.length &&
     !remoteWins &&
+    !(state.muscles.length === 0 && (remote.muscles?.length ?? 0) > 0) &&
     (state.profile.name || !remote.profile?.name) === state.profile.name
   )
     return;
   const name = state.profile.name || (typeof remote.profile?.name === "string" ? remote.profile.name : "");
-  commit({ workouts, bodyWeights, planWeights, profile: { name } });
+  const useRemotePlan = state.muscles.length === 0 && Array.isArray(remote.muscles) && remote.muscles.length > 0;
+  commit({
+    workouts,
+    bodyWeights,
+    planWeights,
+    profile: { name },
+    muscles: useRemotePlan ? (remote.muscles as string[]) : state.muscles,
+    days: useRemotePlan && typeof remote.days === "number" ? remote.days : state.days,
+  });
 }
 
 export function useStore(): State {
@@ -204,9 +219,25 @@ export function setName(name: string): void {
   commit({ ...state, profile: { name: name.trim().slice(0, 40) } });
 }
 
-/** האימון הבא בסבב A ← B ← C, לפי מספר האימונים שבוצעו */
-export function nextWorkout(s: State): ProgramWorkout {
-  return program.workouts[s.workouts.length % program.workouts.length];
+let programCache: { key: string; value: Program } | null = null;
+/** התוכנית הנוכחית, נגזרת מהשרירים שנבחרו */
+export function getProgram(s: State): Program {
+  const key = `${s.days}|${s.muscles.join(",")}`;
+  if (programCache?.key !== key) programCache = { key, value: buildProgram(s.muscles, s.days) };
+  return programCache.value;
+}
+
+/** יעד האימונים השבועי בפועל (התוכנית עשויה להקטין את מספר הימים) */
+export const goalOf = (s: State): number => getProgram(s).weeklyGoal || s.days;
+
+export function setPlan(muscles: string[], days: number): void {
+  commit({ ...state, muscles, days });
+}
+
+/** האימון הבא בסבב, לפי מספר האימונים שבוצעו */
+export function nextWorkout(s: State): ProgramWorkout | null {
+  const { workouts } = getProgram(s);
+  return workouts.length ? workouts[s.workouts.length % workouts.length] : null;
 }
 
 /** כמה אימונים בוצעו בשבוע הנוכחי */
@@ -231,8 +262,6 @@ export function exportJson(): string {
 
 export type DayStatus = "done" | "rest" | "today" | "planned" | "optional";
 
-/** ימי האימון בשבוע: א׳, ג׳, ה׳ (שבת – אופציונלי) */
-const TRAIN_DAYS = [0, 2, 4];
 const DAY_NAMES = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
 
 export function weekStrip(s: State, now = new Date()): { day: string; status: DayStatus }[] {
@@ -244,7 +273,7 @@ export function weekStrip(s: State, now = new Date()): { day: string; status: Da
     if (trained) status = "done";
     else if (sameDay(d, now)) status = "today";
     else if (d < startOfDay(now)) status = "rest";
-    else status = TRAIN_DAYS.includes(i) ? "planned" : i === 6 ? "optional" : "rest";
+    else status = (TRAIN_DAYS[goalOf(s)] ?? []).includes(i) ? "planned" : i === 6 ? "optional" : "rest";
     return { day, status };
   });
 }
@@ -265,10 +294,10 @@ function workoutsInWeek(s: State, weekStart: Date): WorkoutLog[] {
 export function weeklyStreak(s: State, now = new Date()): number {
   let weekStart = startOfWeek(now);
   let streak = 0;
-  if (workoutsInWeek(s, weekStart).length >= program.weeklyGoal) streak++;
+  if (workoutsInWeek(s, weekStart).length >= goalOf(s)) streak++;
   for (let i = 1; i < 520; i++) {
     weekStart = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() - 7);
-    if (workoutsInWeek(s, weekStart).length >= program.weeklyGoal) streak++;
+    if (workoutsInWeek(s, weekStart).length >= goalOf(s)) streak++;
     else break;
   }
   return streak;

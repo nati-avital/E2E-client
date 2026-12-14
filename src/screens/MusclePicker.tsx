@@ -1,0 +1,103 @@
+import { useState } from "react";
+import { DAY_OPTIONS, allMuscles, buildProgram, muscleCategories } from "../data";
+import { CheckIcon, XIcon } from "../components/Icons";
+import { setPlan, useStore } from "../store";
+
+interface Props {
+  /** כשחסר, אי אפשר לסגור (בחירה ראשונה) */
+  onClose?: () => void;
+}
+
+export default function MusclePicker({ onClose }: Props) {
+  const store = useStore();
+  const [selected, setSelected] = useState<string[]>(store.muscles);
+  const [days, setDays] = useState(store.days);
+
+  const toggle = (id: string) =>
+    setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const toggleCategory = (ids: string[]) =>
+    setSelected((s) => (ids.every((id) => s.includes(id)) ? s.filter((x) => !ids.includes(x)) : [...new Set([...s, ...ids])]));
+
+  const preview = buildProgram(selected, days);
+
+  return (
+    <div className="picker" role="dialog" aria-label="בחירת שרירים">
+      <header className="picker-head">
+        <div>
+          <h1 className="screen-title">אילו שרירים לחזק?</h1>
+          <p className="muted small">בחרי מכל קטגוריה. נבנה לך תוכנית אימונים לפי הבחירה.</p>
+        </div>
+        {onClose && (
+          <button className="icon-btn" onClick={onClose} aria-label="סגירה">
+            <XIcon size={20} />
+          </button>
+        )}
+      </header>
+
+      <div className="picker-body">
+        {muscleCategories.map((cat) => {
+          const ids = cat.muscles.map((m) => m.id);
+          const count = ids.filter((id) => selected.includes(id)).length;
+          return (
+            <section key={cat.id} className="card picker-cat">
+              <div className="picker-cat-head">
+                <p className="eyebrow">
+                  {cat.name} {count > 0 && <span className="badge">{count}</span>}
+                </p>
+                <button className="link-btn" onClick={() => toggleCategory(ids)}>
+                  {count === ids.length ? "ביטול הכל" : "בחירת הכל"}
+                </button>
+              </div>
+              <div className="chips">
+                {cat.muscles.map((m) => {
+                  const on = selected.includes(m.id);
+                  return (
+                    <button
+                      key={m.id}
+                      className={`muscle-chip ${on ? "is-on" : ""}`}
+                      aria-pressed={on}
+                      onClick={() => toggle(m.id)}
+                    >
+                      {on && <CheckIcon size={14} />} {m.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+
+        <section className="card">
+          <p className="eyebrow">כמה ימים בשבוע?</p>
+          <div className="segmented" role="radiogroup" aria-label="ימי אימון בשבוע">
+            {DAY_OPTIONS.map((d) => (
+              <button key={d} className={d === days ? "is-active" : ""} aria-pressed={d === days} onClick={() => setDays(d)}>
+                {d}
+              </button>
+            ))}
+          </div>
+          {selected.length > 0 && (
+            <p className="muted small">
+              {preview.workouts.length < days
+                ? `עם הבחירה הזו נבנו ${preview.workouts.length} אימונים בשבוע. בחרי עוד שרירים כדי להגיע ל-${days}.`
+                : `${preview.name}, בערך ${preview.workouts[0].exercises.length} תרגילים באימון.`}
+            </p>
+          )}
+        </section>
+      </div>
+
+      <footer className="picker-foot">
+        <button
+          className="btn btn-primary btn-block btn-lg"
+          disabled={selected.length === 0}
+          onClick={() => {
+            setPlan(allMuscles.filter((m) => selected.includes(m.id)).map((m) => m.id), days);
+            onClose?.();
+          }}
+        >
+          {selected.length === 0 ? "בחרי שריר אחד לפחות" : `בניית תוכנית (${selected.length} שרירים)`}
+        </button>
+      </footer>
+    </div>
+  );
+}

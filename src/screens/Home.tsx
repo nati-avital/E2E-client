@@ -1,11 +1,11 @@
-import { program } from "../data";
 import { Ring } from "../components/Charts";
 import { CheckIcon, ClockIcon, FlameIcon, PlayIcon } from "../components/Icons";
-import { doneThisWeek, nextWorkout, plannedWeight, useStore, weekStrip, weeklyStreak } from "../store";
+import { doneThisWeek, getProgram, goalOf, nextWorkout, plannedWeight, useStore, weekStrip, weeklyStreak } from "../store";
 
 interface Props {
   completedToday: boolean;
   onStart: () => void;
+  onEditPlan: () => void;
 }
 
 function WeekStrip({ completedToday }: { completedToday: boolean }) {
@@ -27,11 +27,12 @@ function WeekStrip({ completedToday }: { completedToday: boolean }) {
   );
 }
 
-export default function Home({ completedToday, onStart }: Props) {
+export default function Home({ completedToday, onStart, onEditPlan }: Props) {
   const store = useStore();
   const workout = nextWorkout(store);
+  const program = getProgram(store);
   const done = doneThisWeek(store);
-  const goal = program.weeklyGoal;
+  const goal = goalOf(store);
   const now = new Date();
   const hour = now.getHours();
   const hello = hour < 5 ? "לילה טוב" : hour < 12 ? "בוקר טוב" : hour < 18 ? "צהריים טובים" : "ערב טוב";
@@ -71,6 +72,7 @@ export default function Home({ completedToday, onStart }: Props) {
 
       <WeekStrip completedToday={completedToday} />
 
+      {workout && (
       <section className="card workout-card">
         <div className="eyebrow">{completedToday ? "הושלם היום · האימון הבא" : "האימון של היום"}</div>
         <h2 className="workout-title">
@@ -101,7 +103,11 @@ export default function Home({ completedToday, onStart }: Props) {
         <button className="btn btn-primary btn-block" onClick={onStart}>
           <PlayIcon size={18} /> {completedToday ? "אימון נוסף" : "התחל אימון"}
         </button>
+        <button className="btn btn-ghost btn-block" onClick={onEditPlan}>
+          שינוי השרירים והתוכנית
+        </button>
       </section>
+      )}
     </div>
   );
 }

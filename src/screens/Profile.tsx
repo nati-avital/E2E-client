@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { program } from "../data";
-import { exportJson, resetAll, setName, useStore } from "../store";
+import { allMuscles } from "../data";
+import { exportJson, getProgram, resetAll, setName, useStore } from "../store";
 import { signInWithEmail, signOut, syncEnabled, useSync } from "../sync";
 import { ChevronIcon } from "../components/Icons";
 
@@ -50,8 +50,9 @@ function SyncCard() {
   );
 }
 
-export default function Profile() {
+export default function Profile({ onEditPlan }: { onEditPlan: () => void }) {
   const store = useStore();
+  const program = getProgram(store);
   const [name, setNameInput] = useState(store.profile.name);
   const saved = name.trim() === store.profile.name;
 
@@ -104,9 +105,22 @@ export default function Profile() {
             </li>
           ))}
         </ul>
+        <p className="eyebrow">השרירים שבחרתי</p>
+        <div className="chips">
+          {allMuscles
+            .filter((m) => store.muscles.includes(m.id))
+            .map((m) => (
+              <span key={m.id} className="chip">
+                {m.name}
+              </span>
+            ))}
+        </div>
         <p className="muted small">
-          האימונים רצים בסבב A ← B ← C. אחרי כל אימון המשקלים מתעדכנים לפי דירוג המאמץ שלך.
+          האימונים רצים בסבב. אחרי כל אימון המשקלים מתעדכנים לפי דירוג המאמץ שלך.
         </p>
+        <button className="btn btn-secondary btn-block" onClick={onEditPlan}>
+          שינוי השרירים והימים
+        </button>
       </section>
 
       <SyncCard />

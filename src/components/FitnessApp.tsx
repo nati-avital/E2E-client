@@ -6,6 +6,7 @@ import Home from "../screens/Home";
 import Workout from "../screens/Workout";
 import Progress from "../screens/Progress";
 import Profile from "../screens/Profile";
+import MusclePicker from "../screens/MusclePicker";
 import { ChartIcon, HomeIcon, UserIcon } from "./Icons";
 
 type Tab = "home" | "progress" | "profile";
@@ -19,21 +20,27 @@ const tabs: { id: Tab; label: string; Icon: typeof HomeIcon }[] = [
 export default function FitnessApp() {
   const [tab, setTab] = useState<Tab>("home");
   const [activeWorkout, setActiveWorkout] = useState<ProgramWorkout | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const store = useStore();
   const completedToday = trainedToday(store);
 
   return (
     <div className={`app theme-${design.id}`} dir="rtl" lang="he">
+      {store.muscles.length === 0 ? (
+        <MusclePicker />
+      ) : (
+        <>
       <div className="app-bg" aria-hidden />
       <main className={`screen screen-${tab}`}>
         {tab === "home" && (
           <Home
             completedToday={completedToday}
             onStart={() => setActiveWorkout(nextWorkout(store))}
+            onEditPlan={() => setPickerOpen(true)}
           />
         )}
         {tab === "progress" && <Progress />}
-        {tab === "profile" && <Profile />}
+        {tab === "profile" && <Profile onEditPlan={() => setPickerOpen(true)} />}
       </main>
 
       <nav className="tabbar" aria-label="ניווט ראשי">
@@ -54,6 +61,13 @@ export default function FitnessApp() {
         <div className="overlay">
           <Workout workout={activeWorkout} onClose={() => setActiveWorkout(null)} onComplete={() => {}} />
         </div>
+      )}
+      {pickerOpen && (
+        <div className="overlay">
+          <MusclePicker onClose={() => setPickerOpen(false)} />
+        </div>
+      )}
+        </>
       )}
     </div>
   );
