@@ -42,7 +42,7 @@ export default function App() {
             />
           </svg>
           <div>
-            <strong>דופק</strong>
+            <strong>E2E</strong>
             <span>דמו אפליקציית כושר · 5 כיווני עיצוב</span>
           </div>
         </div>

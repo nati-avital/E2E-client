@@ -1,9 +1,9 @@
 {
-  "name": "fitness-app-demo",
+  "name": "e2e",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "דופק – דמו אינטראקטיבי לאפליקציית כושר עם 5 כיווני עיצוב",
+  "description": "E2E – דמו אינטראקטיבי לאפליקציית כושר עם 5 כיווני עיצוב",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
