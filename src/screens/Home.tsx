@@ -1,12 +1,9 @@
-import type { HomeLayout } from "../themes";
 import { readiness, todayWorkout, user } from "../data";
 import { useStore, weekStrip, weeklyStreak } from "../store";
 import { Ring } from "../components/Charts";
 import { CheckIcon, ClockIcon, FlameIcon, HeartIcon, MoonIcon, PlayIcon, PulseIcon, SparkIcon } from "../components/Icons";
 
 interface Props {
-  layout: HomeLayout;
-  designId: string;
   completedToday: boolean;
   onStart: () => void;
   onAskCoach: () => void;
@@ -106,7 +103,7 @@ function CoachNudge({ onAskCoach }: { onAskCoach: () => void }) {
   );
 }
 
-export default function Home({ layout, designId, completedToday, onStart, onAskCoach }: Props) {
+export default function Home({ completedToday, onStart, onAskCoach }: Props) {
   const store = useStore();
   const now = new Date();
   const hour = now.getHours();
@@ -125,72 +122,11 @@ export default function Home({ layout, designId, completedToday, onStart, onAskC
     </header>
   );
 
-  if (layout === "list") {
-    return (
-      <div className="screen-inner home home-list">
-        {greeting}
-        <section className="list-block">
-          <div className="list-row">
-            <span>מוכנות</span>
-            <strong className="accent-text">{readiness.score} · {readiness.label}</strong>
-          </div>
-          <Metrics />
-        </section>
-        <WeekStrip completedToday={completedToday} />
-        <WorkoutCard completedToday={completedToday} onStart={onStart} />
-        <CoachNudge onAskCoach={onAskCoach} />
-      </div>
-    );
-  }
-
-  if (layout === "soft") {
-    return (
-      <div className="screen-inner home home-soft">
-        {greeting}
-        <section className="card soft-hero">
-          <svg className="soft-blob" viewBox="0 0 200 200" aria-hidden>
-            <path d="M44 -58C57 -47 67 -32 70 -15 73 2 69 21 59 36 49 51 33 62 14 68-5 74-27 75-43 65-59 55-69 34-72 13-75-8-71-29-59-43-47-57-27-64-8-66 11-68 30-69 44-58Z" transform="translate(100 100)" />
-          </svg>
-          <div className="soft-hero-text">
-            <p className="eyebrow">המוכנות שלך היום</p>
-            <p className="soft-score">
-              {readiness.score}
-              <span>/100</span>
-            </p>
-            <p className="muted">{readiness.label} · הגוף התאושש היטב</p>
-          </div>
-        </section>
-        <Metrics />
-        <WeekStrip completedToday={completedToday} />
-        <WorkoutCard completedToday={completedToday} onStart={onStart} />
-        <CoachNudge onAskCoach={onAskCoach} />
-      </div>
-    );
-  }
-
-  if (layout === "type") {
-    return (
-      <div className="screen-inner home home-type">
-        {greeting}
-        <section className="type-hero">
-          <span className="type-hero-label">מוכנות</span>
-          <span className="type-hero-number">{readiness.score}</span>
-          <span className="type-hero-caption">{readiness.label.toUpperCase()}</span>
-        </section>
-        <Metrics />
-        <WeekStrip completedToday={completedToday} />
-        <WorkoutCard completedToday={completedToday} onStart={onStart} />
-        <CoachNudge onAskCoach={onAskCoach} />
-      </div>
-    );
-  }
-
-  // ring
   return (
     <div className="screen-inner home home-ring">
       {greeting}
       <section className="card ring-hero">
-        <Ring value={readiness.score} label="מוכנות" gradientId={`ring-${designId}`} />
+        <Ring value={readiness.score} label="מוכנות" gradientId="ring-energy" />
         <div className="ring-side">
           <p className="eyebrow">{readiness.label}</p>
           <p className="muted small">שינה טובה ו-HRV יציב. העומס של היום: גבוה.</p>

@@ -60,25 +60,7 @@
   color: var(--eyebrow, var(--muted));
 }
 
-/* ----- שורת סטטוס וניווט ----- */
-.status-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex: none;
-  height: 50px;
-  padding: 8px 34px 0;
-  direction: ltr;
-  font-size: 15px;
-  font-weight: 600;
-  font-family: system-ui, sans-serif;
-}
-
-.status-icons {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
+/* ----- ניווט ----- */
 
 .screen {
   position: relative;
@@ -438,90 +420,6 @@
   border-radius: var(--icon-radius, 50%);
   background: var(--accent-soft);
   color: var(--accent-strong);
-}
-
-/* פריסת רשימה (מינימל) */
-.list-block {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.list-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 14.5px;
-}
-
-.list-row:last-child {
-  border-bottom: 0;
-}
-
-/* פריסה רכה (רוגע) */
-.soft-hero {
-  position: relative;
-  min-height: 150px;
-  overflow: hidden;
-}
-
-.soft-blob {
-  position: absolute;
-  top: -40px;
-  left: -50px;
-  width: 210px;
-  fill: var(--accent-soft);
-}
-
-.soft-hero-text {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.soft-score {
-  font-family: var(--font-display);
-  font-size: 60px !important;
-  line-height: 1;
-  color: var(--accent-strong);
-}
-
-.soft-score span {
-  font-size: 18px;
-  color: var(--muted);
-}
-
-/* פריסה טיפוגרפית (בולד) */
-.type-hero {
-  display: flex;
-  flex-direction: column;
-  padding: 16px 18px 18px;
-  background: var(--text);
-  color: var(--bg);
-  border: var(--card-border);
-  box-shadow: var(--shadow);
-}
-
-.type-hero-label {
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-}
-
-.type-hero-number {
-  font-family: var(--font-display);
-  font-size: 128px;
-  line-height: 0.9;
-  color: var(--accent);
-}
-
-.type-hero-caption {
-  font-family: var(--font-display);
-  font-size: 22px;
 }
 
 /* ----- שכבת מסך מלא (אימון / אונבורדינג) ----- */

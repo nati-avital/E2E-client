@@ -192,7 +192,7 @@ export default function Profile({ onOnboarding }: Props) {
       <button className="btn btn-secondary btn-block" onClick={onOnboarding}>
         הצגת תהליך ההצטרפות (אונבורדינג)
       </button>
-      <p className="muted small center">גרסת דמו 0.2 · אימונים, התקדמות ומשקל נשמרים במכשיר. שינה, HRV ומוכנות עדיין לדוגמה</p>
+      <p className="muted small center">E2E 0.2 · אימונים, התקדמות ומשקל נשמרים במכשיר ומסתנכרנים כשמתחברים. נתוני שינה, HRV ומוכנות יתחברו לשעון בהמשך.</p>
     </div>
   );
 }
