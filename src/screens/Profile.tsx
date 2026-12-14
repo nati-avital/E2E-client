@@ -2,7 +2,7 @@ import { useState } from "react";
 import { allMuscles } from "../data";
 import { ADDRESS_OPTIONS, useG } from "../gender";
 import { exportJson, getProgram, resetAll, setAddress, setName, useStore } from "../store";
-import { signInWithEmail, signOut, syncEnabled, useSync } from "../sync";
+import { signInWithEmail, signInWithGoogle, signOut, syncEnabled, useSync } from "../sync";
 import { ChevronIcon } from "../components/Icons";
 
 function SyncCard() {
@@ -11,7 +11,7 @@ function SyncCard() {
   const [email, setEmail] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   if (!syncEnabled) return null;
-  const labels = { off: "", "signed-out": "לא מחובר", syncing: "מסנכרן…", synced: "מסונכרן", error: "שגיאת סנכרון" };
+  const labels = { off: "", loading: "", "signed-out": "לא מחובר", syncing: "מסנכרן…", synced: "מסונכרן", error: "שגיאת סנכרון" };
   return (
     <section className="card">
       <p className="eyebrow">סנכרון בין מכשירים · {labels[sync.status]}</p>
@@ -24,6 +24,16 @@ function SyncCard() {
           </button>
         </>
       ) : (
+        <>
+        <button
+          className="btn btn-google btn-block"
+          onClick={async () => {
+            const err = await signInWithGoogle();
+            if (err) setMsg(err);
+          }}
+        >
+          התחברות עם Google
+        </button>
         <form
           className="weight-form"
           onSubmit={async (e) => {
@@ -46,6 +56,7 @@ function SyncCard() {
             שליחת קישור
           </button>
         </form>
+        </>
       )}
       {msg && !sync.email && <p className="small muted">{msg}</p>}
     </section>

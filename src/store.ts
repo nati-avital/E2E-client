@@ -63,6 +63,8 @@ export interface State {
   sinceDeload: number;
   /** ההתאמות (עם הסבר) שנעשו אחרי האימון האחרון */
   notes: string[];
+  /** עברה את מסך הפתיחה (בלי להתחבר) */
+  welcomed: boolean;
 }
 
 export interface Profile {
@@ -95,6 +97,7 @@ const empty: State = {
   deloadLeft: 0,
   sinceDeload: 0,
   notes: [],
+  welcomed: false,
 };
 
 const asRecord = (v: unknown): Record<string, number> =>
@@ -118,6 +121,7 @@ function load(): State {
       deloadLeft: typeof parsed.deloadLeft === "number" ? parsed.deloadLeft : 0,
       sinceDeload: typeof parsed.sinceDeload === "number" ? parsed.sinceDeload : 0,
       notes: asStrings(parsed.notes),
+      welcomed: parsed.welcomed === true,
     };
   } catch {
     return empty;
@@ -334,6 +338,10 @@ export function saveWorkout(workout: ProgramWorkout, sets: SetLog[], rpe: number
     notes,
   });
   return notes;
+}
+
+export function setWelcomed(): void {
+  commit({ ...state, welcomed: true });
 }
 
 export function setAddress(address: Address): void {

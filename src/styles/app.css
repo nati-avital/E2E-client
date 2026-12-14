@@ -1506,3 +1506,68 @@
   align-items: center;
   gap: 16px;
 }
+
+/* ----- מסך פתיחה ----- */
+.splash {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+.welcome {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 48px 24px calc(20px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  background: radial-gradient(120% 60% at 50% 0%, rgba(198, 255, 61, 0.12), transparent 60%), var(--bg);
+}
+.welcome-top {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.welcome-title {
+  margin: 8px 0 0;
+  font-size: 34px;
+  line-height: 1.1;
+}
+.welcome-points {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.welcome-points li {
+  position: relative;
+  padding-inline-start: 22px;
+}
+.welcome-points li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.5em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.welcome-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.btn-google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #fff;
+  color: #1f1f1f;
+  border: 1px solid #dadce0;
+  font-weight: 600;
+}

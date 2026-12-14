@@ -14,14 +14,14 @@ function client() {
   return clientPromise;
 }
 
-export type SyncStatus = "off" | "signed-out" | "syncing" | "synced" | "error";
+export type SyncStatus = "off" | "loading" | "signed-out" | "syncing" | "synced" | "error";
 interface SyncState {
   status: SyncStatus;
   email: string | null;
   message: string | null;
 }
 
-let sync: SyncState = { status: syncEnabled ? "signed-out" : "off", email: null, message: null };
+let sync: SyncState = { status: syncEnabled ? "loading" : "off", email: null, message: null };
 const listeners = new Set<() => void>();
 function set(patch: Partial<SyncState>) {
   sync = { ...sync, ...patch };
@@ -70,6 +70,10 @@ function schedulePush() {
 
 export function initSync() {
   if (!syncEnabled) return;
+  // אם אין תשובה מ-Supabase תוך כמה שניות, ממשיכים כמשתמש לא מחובר
+  setTimeout(() => {
+    if (sync.status === "loading") set({ status: "signed-out" });
+  }, 4000);
   void client().then((sb) => {
     const apply = (session: { user: { id: string; email?: string | null } } | null) => {
       if (session) {
@@ -94,6 +98,16 @@ export async function signInWithEmail(email: string): Promise<string | null> {
   const { error } = await sb.auth.signInWithOtp({
     email,
     options: { emailRedirectTo: window.location.origin + window.location.pathname },
+  });
+  return error ? error.message : null;
+}
+
+export async function signInWithGoogle(): Promise<string | null> {
+  if (!syncEnabled) return "הסנכרון לא מוגדר";
+  const sb = await client();
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: window.location.origin + window.location.pathname },
   });
   return error ? error.message : null;
 }

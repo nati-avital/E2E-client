@@ -8,6 +8,8 @@ import Progress from "../screens/Progress";
 import Profile from "../screens/Profile";
 import MusclePicker from "../screens/MusclePicker";
 import Onboarding from "../screens/Onboarding";
+import Welcome from "../screens/Welcome";
+import { useSync } from "../sync";
 import { ChartIcon, HomeIcon, UserIcon } from "./Icons";
 
 type Tab = "home" | "progress" | "profile";
@@ -24,12 +26,19 @@ export default function FitnessApp() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const store = useStore();
+  const sync = useSync();
   const completedToday = trainedToday(store);
 
   return (
     <div className={`app theme-${design.id}`} dir="rtl" lang="he">
       {!isOnboarded(store) ? (
-        <Onboarding />
+        sync.status === "loading" || sync.status === "syncing" ? (
+          <div className="splash" role="status" aria-label="טוען" />
+        ) : !store.welcomed && !sync.email ? (
+          <Welcome />
+        ) : (
+          <Onboarding />
+        )
       ) : (
         <>
       <div className="app-bg" aria-hidden />
