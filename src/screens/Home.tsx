@@ -1,12 +1,11 @@
-import { readiness, todayWorkout, user } from "../data";
-import { useStore, weekStrip, weeklyStreak } from "../store";
+import { program } from "../data";
 import { Ring } from "../components/Charts";
-import { CheckIcon, ClockIcon, FlameIcon, HeartIcon, MoonIcon, PlayIcon, PulseIcon, SparkIcon } from "../components/Icons";
+import { CheckIcon, ClockIcon, FlameIcon, PlayIcon } from "../components/Icons";
+import { doneThisWeek, nextWorkout, plannedWeight, useStore, weekStrip, weeklyStreak } from "../store";
 
 interface Props {
   completedToday: boolean;
   onStart: () => void;
-  onAskCoach: () => void;
 }
 
 function WeekStrip({ completedToday }: { completedToday: boolean }) {
@@ -28,114 +27,81 @@ function WeekStrip({ completedToday }: { completedToday: boolean }) {
   );
 }
 
-function Metrics() {
-  return (
-    <div className="metrics">
-      <div className="metric">
-        <MoonIcon size={18} />
-        <strong>{readiness.sleep}</strong>
-        <span>שינה</span>
-      </div>
-      <div className="metric">
-        <PulseIcon size={18} />
-        <strong>{readiness.hrv}</strong>
-        <span>HRV (ms)</span>
-      </div>
-      <div className="metric">
-        <HeartIcon size={18} />
-        <strong>{readiness.restingHr}</strong>
-        <span>דופק מנוחה</span>
-      </div>
-    </div>
-  );
-}
-
-function WorkoutCard({ completedToday, onStart }: { completedToday: boolean; onStart: () => void }) {
-  return (
-    <section className="card workout-card">
-      <div className="eyebrow">{completedToday ? "הושלם היום" : "האימון של היום"}</div>
-      <h2 className="workout-title">{todayWorkout.title}</h2>
-      <p className="muted small">{todayWorkout.subtitle}</p>
-      <div className="chips">
-        <span className="chip">
-          <ClockIcon size={15} /> {todayWorkout.minutes} דק׳
-        </span>
-        <span className="chip">{todayWorkout.exercises.length} תרגילים</span>
-        <span className="chip">{todayWorkout.equipment}</span>
-      </div>
-      <ol className="exercise-preview">
-        {todayWorkout.exercises.slice(0, 3).map((e) => (
-          <li key={e.id}>
-            <span>{e.name}</span>
-            <span className="muted">
-              {e.sets}×{e.reps}
-              {e.weight ? ` · ${e.weight} ${e.unit}` : ` ${e.unit}`}
-            </span>
-          </li>
-        ))}
-        <li className="muted small">ועוד {todayWorkout.exercises.length - 3} תרגילים</li>
-      </ol>
-      <button className="btn btn-primary btn-block" onClick={onStart}>
-        {completedToday ? (
-          <>
-            <CheckIcon size={18} /> לחזור על האימון
-          </>
-        ) : (
-          <>
-            <PlayIcon size={18} /> התחל אימון
-          </>
-        )}
-      </button>
-    </section>
-  );
-}
-
-function CoachNudge({ onAskCoach }: { onAskCoach: () => void }) {
-  return (
-    <button className="card coach-nudge" onClick={onAskCoach}>
-      <span className="coach-nudge-icon">
-        <SparkIcon size={18} />
-      </span>
-      <span>
-        <strong>המאמן:</strong> ישנת טוב וה-HRV יציב – אפשר ללכת על המשקלים המלאים היום.
-      </span>
-    </button>
-  );
-}
-
-export default function Home({ completedToday, onStart, onAskCoach }: Props) {
+export default function Home({ completedToday, onStart }: Props) {
   const store = useStore();
+  const workout = nextWorkout(store);
+  const done = doneThisWeek(store);
+  const goal = program.weeklyGoal;
   const now = new Date();
   const hour = now.getHours();
   const hello = hour < 5 ? "לילה טוב" : hour < 12 ? "בוקר טוב" : hour < 18 ? "צהריים טובים" : "ערב טוב";
   const dateText = now.toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" });
-  const greeting = (
-    <header className="home-header">
-      <div>
-        <p className="muted small">{dateText}</p>
-        <h1 className="greeting">{hello}, {user.name}</h1>
-      </div>
-      <div className="streak" title="רצף שבועות שבהם הושג יעד האימונים">
-        <FlameIcon size={16} />
-        {weeklyStreak(store)}
-      </div>
-    </header>
-  );
+  const name = store.profile.name;
+  const streak = weeklyStreak(store);
 
   return (
     <div className="screen-inner home home-ring">
-      {greeting}
+      <header className="home-header">
+        <div>
+          <p className="muted small">{dateText}</p>
+          <h1 className="greeting">{name ? `${hello}, ${name}` : hello}</h1>
+        </div>
+        <div className="streak" title="רצף שבועות שבהם הושג יעד האימונים">
+          <FlameIcon size={16} />
+          {streak}
+        </div>
+      </header>
+
       <section className="card ring-hero">
-        <Ring value={readiness.score} label="מוכנות" gradientId="ring-energy" />
+        <Ring
+          value={Math.min(100, Math.round((done / goal) * 100))}
+          text={`${done}/${goal}`}
+          label="אימונים השבוע"
+          gradientId="ring-energy"
+        />
         <div className="ring-side">
-          <p className="eyebrow">{readiness.label}</p>
-          <p className="muted small">שינה טובה ו-HRV יציב. העומס של היום: גבוה.</p>
+          <p className="eyebrow">{done >= goal ? "יעד השבוע הושג" : `עוד ${goal - done} להשגת היעד`}</p>
+          <p className="muted small">
+            {store.workouts.length === 0
+              ? "האימון הראשון שלך מחכה למטה."
+              : `${store.workouts.length} אימונים בסך הכול.`}
+          </p>
         </div>
       </section>
-      <Metrics />
+
       <WeekStrip completedToday={completedToday} />
-      <WorkoutCard completedToday={completedToday} onStart={onStart} />
-      <CoachNudge onAskCoach={onAskCoach} />
+
+      <section className="card workout-card">
+        <div className="eyebrow">{completedToday ? "הושלם היום · האימון הבא" : "האימון של היום"}</div>
+        <h2 className="workout-title">
+          אימון {workout.letter} · {workout.title}
+        </h2>
+        <p className="muted small">{program.name}</p>
+        <div className="chips">
+          <span className="chip">
+            <ClockIcon size={15} /> כ-{workout.minutes} דק׳
+          </span>
+          <span className="chip">{workout.exercises.length} תרגילים</span>
+          <span className="chip">{workout.equipment}</span>
+        </div>
+        <ol className="exercise-preview">
+          {workout.exercises.map((e) => {
+            const w = plannedWeight(e.id, 0, store);
+            return (
+              <li key={e.id}>
+                <span>{e.name}</span>
+                <span className="muted">
+                  {e.sets}×{e.reps}
+                  {e.unit === "ק״ג" ? (w ? ` · ${w} ק״ג` : "") : e.unit === "שניות" ? " שניות" : ""}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        <button className="btn btn-primary btn-block" onClick={onStart}>
+          <PlayIcon size={18} /> {completedToday ? "אימון נוסף" : "התחל אימון"}
+        </button>
+      </section>
     </div>
   );
 }

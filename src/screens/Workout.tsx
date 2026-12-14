@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { todayWorkout } from "../data";
+import type { ProgramWorkout } from "../data";
 import { computeAdjustments, plannedWeight, saveWorkout } from "../store";
 import { CheckIcon, MinusIcon, PlusIcon, SkipIcon, SparkIcon, XIcon } from "../components/Icons";
 
@@ -17,18 +17,19 @@ const rpeScale = [
 ];
 
 interface Props {
+  workout: ProgramWorkout;
   onClose: () => void;
   onComplete: () => void;
 }
 
-export default function Workout({ onClose, onComplete }: Props) {
-  const exercises = todayWorkout.exercises;
+export default function Workout({ workout, onClose, onComplete }: Props) {
+  const exercises = workout.exercises;
   const [exIndex, setExIndex] = useState(0);
   const [setIndex, setSetIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("set");
   const [rest, setRest] = useState(REST_SECONDS);
   const [rpe, setRpe] = useState<number | null>(null);
-  const [weights, setWeights] = useState(() => exercises.map((e) => plannedWeight(e.id, e.weight)));
+  const [weights, setWeights] = useState(() => exercises.map((e) => plannedWeight(e.id, 0)));
   const [reps, setReps] = useState(() => exercises.map((e) => e.reps));
   const [log, setLog] = useState<{ ex: number; weight: number; reps: number }[]>([]);
 
@@ -86,9 +87,9 @@ export default function Workout({ onClose, onComplete }: Props) {
 
   const adjustments = useMemo(() => {
     if (rpe === null) return [];
-    const { changes, notes } = computeAdjustments(rpe);
+    const { changes, notes } = computeAdjustments(rpe, workout);
     return [...changes.map((c) => c.text), ...notes];
-  }, [rpe]);
+  }, [rpe, workout]);
 
   const progress = Math.round((doneSets / totalSets) * 100);
 
@@ -99,7 +100,7 @@ export default function Workout({ onClose, onComplete }: Props) {
           <XIcon size={20} />
         </button>
         <div className="workout-top-title">
-          <span className="small muted">{todayWorkout.title}</span>
+          <span className="small muted">{workout.title}</span>
           <div className="progress" aria-label={`התקדמות ${progress}%`}>
             <div className="progress-fill" style={{ width: `${progress}%` }} />
           </div>
@@ -164,6 +165,11 @@ export default function Workout({ onClose, onComplete }: Props) {
             </div>
           </div>
 
+          {ex.unit === "ק״ג" && weights[exIndex] === 0 && (
+            <p className="muted small">
+              עוד לא תיעדת את התרגיל הזה. התחילי במשקל שמאפשר לסיים את כל החזרות ולהשאיר עוד 2 חזרות בכוח.
+            </p>
+          )}
           <p className="tip">
             <SparkIcon size={16} /> {ex.tip}
           </p>
@@ -222,6 +228,7 @@ export default function Workout({ onClose, onComplete }: Props) {
             onClick={() => {
               if (rpe === null) return;
               saveWorkout(
+                workout,
                 log.map((l) => ({ ex: exercises[l.ex].id, weight: l.weight, reps: l.reps })),
                 rpe,
               );

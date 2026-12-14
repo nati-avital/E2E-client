@@ -1,26 +1,8 @@
 import { useState } from "react";
-import { user } from "../data";
-import { exportJson, resetAll } from "../store";
+import { program } from "../data";
+import { exportJson, resetAll, setName, useStore } from "../store";
 import { signInWithEmail, signOut, syncEnabled, useSync } from "../sync";
-import { ChevronIcon, ShieldIcon, SparkIcon, WatchIcon } from "../components/Icons";
-
-interface Props {
-  onOnboarding: () => void;
-}
-
-function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <button
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      className={`toggle ${on ? "is-on" : ""}`}
-      onClick={() => onChange(!on)}
-    >
-      <span className="toggle-knob" />
-    </button>
-  );
-}
+import { ChevronIcon } from "../components/Icons";
 
 function SyncCard() {
   const sync = useSync();
@@ -68,102 +50,69 @@ function SyncCard() {
   );
 }
 
-export default function Profile({ onOnboarding }: Props) {
-  const [devices, setDevices] = useState({ health: true, garmin: false, watch: false });
-  const [privacy, setPrivacy] = useState({ sleep: true, hr: true, coachData: true, analytics: false });
+export default function Profile() {
+  const store = useStore();
+  const [name, setNameInput] = useState(store.profile.name);
+  const saved = name.trim() === store.profile.name;
 
   return (
     <div className="screen-inner">
       <header className="profile-head">
         <div className="avatar" aria-hidden>
-          נ
+          {store.profile.name ? store.profile.name[0] : "E"}
         </div>
         <div>
-          <h1 className="screen-title">{user.name} כהן</h1>
-          <p className="muted small">{user.plan}</p>
+          <h1 className="screen-title">{store.profile.name || "הפרופיל שלי"}</h1>
+          <p className="muted small">{program.name}</p>
         </div>
       </header>
 
+      <section className="card">
+        <p className="eyebrow">שם</p>
+        <form
+          className="weight-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setName(name);
+          }}
+        >
+          <input
+            className="weight-input"
+            placeholder="איך לקרוא לך?"
+            aria-label="שם"
+            maxLength={40}
+            value={name}
+            onChange={(e) => setNameInput(e.target.value)}
+          />
+          <button className="btn btn-secondary" type="submit" disabled={saved}>
+            שמירה
+          </button>
+        </form>
+      </section>
+
+      <section className="card">
+        <p className="eyebrow">התוכנית שלי</p>
+        <ul className="settings">
+          {program.workouts.map((w) => (
+            <li key={w.id}>
+              <span>
+                <strong>
+                  אימון {w.letter} · {w.title}
+                </strong>
+                <span className="muted small">{w.exercises.map((e) => e.name).join(" · ")}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="muted small">
+          האימונים רצים בסבב A ← B ← C. אחרי כל אימון המשקלים מתעדכנים לפי דירוג המאמץ שלך.
+        </p>
+      </section>
+
       <SyncCard />
 
-      <section className="card premium-card">
-        <div>
-          <p className="eyebrow">
-            <SparkIcon size={15} /> Premium · ניסיון
-          </p>
-          <p className="premium-title">נותרו 5 ימים לתקופת הניסיון</p>
-          <p className="small premium-sub">אחר כך ₪39.90 לחודש או ₪249 לשנה. ביטול בכל רגע.</p>
-        </div>
-        <button className="btn btn-on-accent">ניהול מנוי</button>
-      </section>
-
       <section className="card">
-        <p className="eyebrow">
-          <WatchIcon size={15} /> מכשירים ואפליקציות
-        </p>
-        <ul className="settings">
-          <li>
-            <span>
-              <strong>Apple Health / Health Connect</strong>
-              <span className="muted small">אימונים, דופק, שינה וצעדים</span>
-            </span>
-            <Toggle on={devices.health} onChange={(v) => setDevices({ ...devices, health: v })} label="Apple Health" />
-          </li>
-          <li>
-            <span>
-              <strong>Garmin Connect</strong>
-              <span className="muted small">ריצות ו-HRV</span>
-            </span>
-            <Toggle on={devices.garmin} onChange={(v) => setDevices({ ...devices, garmin: v })} label="Garmin" />
-          </li>
-          <li>
-            <span>
-              <strong>אפליקציית שעון</strong>
-              <span className="muted small">Apple Watch ו-Wear OS · בקרוב</span>
-            </span>
-            <Toggle on={devices.watch} onChange={(v) => setDevices({ ...devices, watch: v })} label="אפליקציית שעון" />
-          </li>
-        </ul>
-      </section>
-
-      <section className="card">
-        <p className="eyebrow">
-          <ShieldIcon size={15} /> פרטיות ונתונים
-        </p>
-        <ul className="settings">
-          <li>
-            <span>
-              <strong>שימוש בנתוני שינה להתאמת אימונים</strong>
-            </span>
-            <Toggle on={privacy.sleep} onChange={(v) => setPrivacy({ ...privacy, sleep: v })} label="נתוני שינה" />
-          </li>
-          <li>
-            <span>
-              <strong>שימוש בדופק וב-HRV</strong>
-            </span>
-            <Toggle on={privacy.hr} onChange={(v) => setPrivacy({ ...privacy, hr: v })} label="דופק ו-HRV" />
-          </li>
-          <li>
-            <span>
-              <strong>המאמן רשאי לקרוא את הנתונים שלי</strong>
-            </span>
-            <Toggle
-              on={privacy.coachData}
-              onChange={(v) => setPrivacy({ ...privacy, coachData: v })}
-              label="גישת המאמן לנתונים"
-            />
-          </li>
-          <li>
-            <span>
-              <strong>שיתוף נתוני שימוש אנונימיים</strong>
-            </span>
-            <Toggle
-              on={privacy.analytics}
-              onChange={(v) => setPrivacy({ ...privacy, analytics: v })}
-              label="נתוני שימוש"
-            />
-          </li>
-        </ul>
+        <p className="eyebrow">הנתונים שלי</p>
         <div className="link-rows">
           <button
             className="link-row"
@@ -188,11 +137,6 @@ export default function Profile({ onOnboarding }: Props) {
           </button>
         </div>
       </section>
-
-      <button className="btn btn-secondary btn-block" onClick={onOnboarding}>
-        הצגת תהליך ההצטרפות (אונבורדינג)
-      </button>
-      <p className="muted small center">E2E 0.2 · אימונים, התקדמות ומשקל נשמרים במכשיר ומסתנכרנים כשמתחברים. נתוני שינה, HRV ומוכנות יתחברו לשעון בהמשך.</p>
     </div>
   );
 }

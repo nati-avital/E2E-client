@@ -1,28 +1,26 @@
 import { useState } from "react";
-import { trainedToday, useStore } from "../store";
+import type { ProgramWorkout } from "../data";
+import { nextWorkout, trainedToday, useStore } from "../store";
 import { design } from "../themes";
 import Home from "../screens/Home";
 import Workout from "../screens/Workout";
 import Progress from "../screens/Progress";
-import Coach from "../screens/Coach";
 import Profile from "../screens/Profile";
-import Onboarding from "../screens/Onboarding";
-import { ChartIcon, ChatIcon, HomeIcon, UserIcon } from "./Icons";
+import { ChartIcon, HomeIcon, UserIcon } from "./Icons";
 
-type Tab = "home" | "progress" | "coach" | "profile";
+type Tab = "home" | "progress" | "profile";
 
 const tabs: { id: Tab; label: string; Icon: typeof HomeIcon }[] = [
   { id: "home", label: "היום", Icon: HomeIcon },
   { id: "progress", label: "התקדמות", Icon: ChartIcon },
-  { id: "coach", label: "מאמן", Icon: ChatIcon },
   { id: "profile", label: "פרופיל", Icon: UserIcon },
 ];
 
 export default function FitnessApp() {
   const [tab, setTab] = useState<Tab>("home");
-  const [workoutOpen, setWorkoutOpen] = useState(false);
-  const [onboardingOpen, setOnboardingOpen] = useState(false);
-  const completedToday = trainedToday(useStore());
+  const [activeWorkout, setActiveWorkout] = useState<ProgramWorkout | null>(null);
+  const store = useStore();
+  const completedToday = trainedToday(store);
 
   return (
     <div className={`app theme-${design.id}`} dir="rtl" lang="he">
@@ -31,13 +29,11 @@ export default function FitnessApp() {
         {tab === "home" && (
           <Home
             completedToday={completedToday}
-            onStart={() => setWorkoutOpen(true)}
-            onAskCoach={() => setTab("coach")}
+            onStart={() => setActiveWorkout(nextWorkout(store))}
           />
         )}
         {tab === "progress" && <Progress />}
-        {tab === "coach" && <Coach />}
-        {tab === "profile" && <Profile onOnboarding={() => setOnboardingOpen(true)} />}
+        {tab === "profile" && <Profile />}
       </main>
 
       <nav className="tabbar" aria-label="ניווט ראשי">
@@ -54,14 +50,9 @@ export default function FitnessApp() {
         ))}
       </nav>
 
-      {workoutOpen && (
+      {activeWorkout && (
         <div className="overlay">
-          <Workout onClose={() => setWorkoutOpen(false)} onComplete={() => {}} />
-        </div>
-      )}
-      {onboardingOpen && (
-        <div className="overlay">
-          <Onboarding onClose={() => setOnboardingOpen(false)} />
+          <Workout workout={activeWorkout} onClose={() => setActiveWorkout(null)} onComplete={() => {}} />
         </div>
       )}
     </div>

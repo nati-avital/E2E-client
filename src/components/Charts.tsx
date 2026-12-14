@@ -3,11 +3,12 @@ interface RingProps {
   size?: number;
   stroke?: number;
   label?: string;
+  text?: string;
   gradientId?: string;
 }
 
-/** טבעת מוכנות – מתמלאת לפי ציון 0–100 */
-export function Ring({ value, size = 168, stroke = 14, label, gradientId }: RingProps) {
+/** טבעת התקדמות – מתמלאת לפי ערך 0–100 */
+export function Ring({ value, size = 168, stroke = 14, label, text, gradientId }: RingProps) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const dash = (Math.max(0, Math.min(100, value)) / 100) * c;
@@ -19,7 +20,7 @@ export function Ring({ value, size = 168, stroke = 14, label, gradientId }: Ring
       height={size}
       viewBox={`0 0 ${size} ${size}`}
       role="img"
-      aria-label={`ציון מוכנות ${value} מתוך 100`}
+      aria-label={`${label ?? ""} ${text ?? value}`}
     >
       {gradientId && (
         <defs>
@@ -43,7 +44,7 @@ export function Ring({ value, size = 168, stroke = 14, label, gradientId }: Ring
         className="ring-progress"
       />
       <text x="50%" y="48%" textAnchor="middle" dominantBaseline="middle" className="ring-value">
-        {value}
+        {text ?? value}
       </text>
       {label && (
         <text x="50%" y="66%" textAnchor="middle" dominantBaseline="middle" className="ring-label">
