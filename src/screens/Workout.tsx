@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ProgramWorkout } from "../data";
-import { computeAdjustments, plannedWeight, saveWorkout } from "../store";
+import { plannedWeight, prepareWorkout, saveWorkout, swapExercise } from "../store";
+import type { Exercise } from "../data";
 import { CheckIcon, MinusIcon, PlusIcon, SkipIcon, SparkIcon, XIcon } from "../components/Icons";
 
 type Phase = "set" | "rest" | "rpe" | "summary";
@@ -23,7 +24,9 @@ interface Props {
 }
 
 export default function Workout({ workout, onClose, onComplete }: Props) {
-  const exercises = workout.exercises;
+  const [exercises, setExercises] = useState<Exercise[]>(workout.exercises);
+  const [summaryNotes, setSummaryNotes] = useState<string[]>([]);
+  const [swapMsg, setSwapMsg] = useState<string | null>(null);
   const [exIndex, setExIndex] = useState(0);
   const [setIndex, setSetIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("set");
@@ -84,12 +87,6 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
     () => log.filter((s) => exercises[s.ex].unit === "ק״ג").reduce((sum, s) => sum + s.weight * s.reps, 0),
     [log, exercises],
   );
-
-  const adjustments = useMemo(() => {
-    if (rpe === null) return [];
-    const { changes, notes } = computeAdjustments(rpe, workout);
-    return [...changes.map((c) => c.text), ...notes];
-  }, [rpe, workout]);
 
   const progress = Math.round((doneSets / totalSets) * 100);
 
@@ -174,9 +171,31 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
             <SparkIcon size={16} /> {ex.tip}
           </p>
 
+          {swapMsg && (
+            <p className="muted small" role="status">
+              {swapMsg}
+            </p>
+          )}
           <div className="workout-actions">
             <button className="btn btn-primary btn-block btn-lg" onClick={completeSet}>
               <CheckIcon size={20} /> סיימתי את הסט
+            </button>
+            <button
+              className="btn btn-ghost"
+              onClick={() => {
+                const next = swapExercise(ex.id, exercises.map((e) => e.id));
+                if (!next) {
+                  setSwapMsg("אין תרגיל חלופי מתאים לשריר הזה בציוד ובמגבלות שלך.");
+                  return;
+                }
+                const prepared = prepareWorkout({ ...workout, exercises: [next] }).exercises[0];
+                setExercises((list) => list.map((e, i) => (i === exIndex ? prepared : e)));
+                setWeights((w) => w.map((v, i) => (i === exIndex ? plannedWeight(prepared.id, 0) : v)));
+                setReps((r) => r.map((v, i) => (i === exIndex ? prepared.reps : v)));
+                setSwapMsg(`הוחלף ל${prepared.name}. ההחלפה נשמרת לאימונים הבאים.`);
+              }}
+            >
+              החלפת תרגיל
             </button>
             <button className="btn btn-ghost" onClick={skipExercise}>
               <SkipIcon size={16} className="flip" /> דלג על התרגיל
@@ -227,11 +246,12 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
             disabled={rpe === null}
             onClick={() => {
               if (rpe === null) return;
-              saveWorkout(
-                workout,
+              const notes = saveWorkout(
+                { ...workout, exercises },
                 log.map((l) => ({ ex: exercises[l.ex].id, weight: l.weight, reps: l.reps })),
                 rpe,
               );
+              setSummaryNotes(notes);
               setPhase("summary");
               onComplete();
             }}
@@ -265,11 +285,15 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
             <p className="eyebrow">
               <SparkIcon size={15} /> התוכנית עודכנה
             </p>
-            <ul>
-              {adjustments.map((a) => (
-                <li key={a}>{a}</li>
-              ))}
-            </ul>
+            {summaryNotes.length === 0 ? (
+              <p className="muted small">אין שינוי באימון הבא. נמשיך מאותה נקודה.</p>
+            ) : (
+              <ul>
+                {summaryNotes.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ul>
+            )}
           </section>
           <p className="muted small">האימון נשמר במכשיר הזה.</p>
           <button className="btn btn-primary btn-block btn-lg" onClick={onClose}>

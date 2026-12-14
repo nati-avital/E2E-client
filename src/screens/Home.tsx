@@ -1,6 +1,6 @@
 import { Ring } from "../components/Charts";
 import { CheckIcon, ClockIcon, FlameIcon, PlayIcon } from "../components/Icons";
-import { doneThisWeek, getProgram, goalOf, nextWorkout, plannedWeight, useStore, weekStrip, weeklyStreak } from "../store";
+import { doneThisWeek, getProgram, goalOf, isDeload, nextWorkout, plannedWeight, prepareWorkout, useStore, weekStrip, weeklyStreak } from "../store";
 
 interface Props {
   completedToday: boolean;
@@ -29,7 +29,8 @@ function WeekStrip({ completedToday }: { completedToday: boolean }) {
 
 export default function Home({ completedToday, onStart, onEditPlan }: Props) {
   const store = useStore();
-  const workout = nextWorkout(store);
+  const next = nextWorkout(store);
+  const workout = next ? prepareWorkout(next, store) : null;
   const program = getProgram(store);
   const done = doneThisWeek(store);
   const goal = goalOf(store);
@@ -70,6 +71,13 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
         </div>
       </section>
 
+      {isDeload(store) && (
+        <section className="card notice">
+          <p className="eyebrow">שבוע הורדת עומס</p>
+          <p className="small">המשקלים קלים ב-10% ובכל תרגיל סט אחד פחות, כדי שהגוף יתאושש. אחר כך חוזרים להתקדם.</p>
+        </section>
+      )}
+
       <WeekStrip completedToday={completedToday} />
 
       {workout && (
@@ -107,6 +115,19 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
           שינוי השרירים והתוכנית
         </button>
       </section>
+      )}
+
+      {store.notes.length > 0 && (
+        <section className="card">
+          <p className="eyebrow">מה השתנה אחרי האימון האחרון</p>
+          <ul className="notes-list">
+            {store.notes.slice(0, 5).map((n) => (
+              <li key={n} className="small">
+                {n}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

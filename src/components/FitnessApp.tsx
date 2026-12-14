@@ -1,12 +1,13 @@
 import { useState } from "react";
 import type { ProgramWorkout } from "../data";
-import { nextWorkout, trainedToday, useStore } from "../store";
+import { isOnboarded, nextWorkout, prepareWorkout, trainedToday, useStore } from "../store";
 import { design } from "../themes";
 import Home from "../screens/Home";
 import Workout from "../screens/Workout";
 import Progress from "../screens/Progress";
 import Profile from "../screens/Profile";
 import MusclePicker from "../screens/MusclePicker";
+import Onboarding from "../screens/Onboarding";
 import { ChartIcon, HomeIcon, UserIcon } from "./Icons";
 
 type Tab = "home" | "progress" | "profile";
@@ -21,13 +22,14 @@ export default function FitnessApp() {
   const [tab, setTab] = useState<Tab>("home");
   const [activeWorkout, setActiveWorkout] = useState<ProgramWorkout | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
   const store = useStore();
   const completedToday = trainedToday(store);
 
   return (
     <div className={`app theme-${design.id}`} dir="rtl" lang="he">
-      {store.muscles.length === 0 ? (
-        <MusclePicker />
+      {!isOnboarded(store) ? (
+        <Onboarding />
       ) : (
         <>
       <div className="app-bg" aria-hidden />
@@ -35,12 +37,15 @@ export default function FitnessApp() {
         {tab === "home" && (
           <Home
             completedToday={completedToday}
-            onStart={() => setActiveWorkout(nextWorkout(store))}
+            onStart={() => {
+              const w = nextWorkout(store);
+              if (w) setActiveWorkout(prepareWorkout(w, store));
+            }}
             onEditPlan={() => setPickerOpen(true)}
           />
         )}
         {tab === "progress" && <Progress />}
-        {tab === "profile" && <Profile onEditPlan={() => setPickerOpen(true)} />}
+        {tab === "profile" && <Profile onEditPlan={() => setPickerOpen(true)} onEditQuiz={() => setOnboardingOpen(true)} />}
       </main>
 
       <nav className="tabbar" aria-label="ניווט ראשי">
@@ -60,6 +65,11 @@ export default function FitnessApp() {
       {activeWorkout && (
         <div className="overlay">
           <Workout workout={activeWorkout} onClose={() => setActiveWorkout(null)} onComplete={() => {}} />
+        </div>
+      )}
+      {onboardingOpen && (
+        <div className="overlay">
+          <Onboarding onClose={() => setOnboardingOpen(false)} />
         </div>
       )}
       {pickerOpen && (

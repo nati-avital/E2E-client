@@ -50,7 +50,7 @@ function SyncCard() {
   );
 }
 
-export default function Profile({ onEditPlan }: { onEditPlan: () => void }) {
+export default function Profile({ onEditPlan, onEditQuiz }: { onEditPlan: () => void; onEditQuiz: () => void }) {
   const store = useStore();
   const program = getProgram(store);
   const [name, setNameInput] = useState(store.profile.name);
@@ -118,8 +118,16 @@ export default function Profile({ onEditPlan }: { onEditPlan: () => void }) {
         <p className="muted small">
           האימונים רצים בסבב. אחרי כל אימון המשקלים מתעדכנים לפי דירוג המאמץ שלך.
         </p>
+        <p className="muted small">
+          {{ muscle: "בניית שריר", strength: "התחזקות", health: "בריאות ותנועתיות", "": "" }[store.profile.goal]} ·{" "}
+          {{ beginner: "מתחילה", intermediate: "בינונית", advanced: "מתקדמת" }[store.profile.level]} ·{" "}
+          {{ none: "ללא ציוד", home: "ציוד ביתי", gym: "חדר כושר" }[store.profile.equipment]} · {store.profile.minutes} דקות
+        </p>
         <button className="btn btn-secondary btn-block" onClick={onEditPlan}>
           שינוי השרירים והימים
+        </button>
+        <button className="btn btn-ghost btn-block" onClick={onEditQuiz}>
+          עדכון השאלון (מטרה, ציוד, זמן, מגבלות)
         </button>
       </section>
 

@@ -1,5 +1,23 @@
 import { useSyncExternalStore } from "react";
-import { TRAIN_DAYS, allExercises, buildProgram, findExercise, type Program, type ProgramWorkout } from "./data";
+import {
+  BALANCED_MUSCLES,
+  TRAIN_DAYS,
+  allExercises,
+  buildProgram,
+  candidates,
+  defaultPlanOptions,
+  findExercise,
+  library,
+  tune,
+  type Equip,
+  type Exercise,
+  type Goal,
+  type Level,
+  type Limit,
+  type PlanOptions,
+  type Program,
+  type ProgramWorkout,
+} from "./data";
 
 /* ───────── טיפוסים ───────── */
 
@@ -29,17 +47,56 @@ export interface State {
   bodyWeights: BodyWeightEntry[];
   /** המשקלים המתוכננים לאימון הבא, לפי מזהה תרגיל */
   planWeights: Record<string, number>;
-  profile: { name: string };
+  profile: Profile;
   /** השרירים שהמשתמש בחר לחזק */
   muscles: string[];
   /** ימי אימון בשבוע */
   days: number;
+  /** חזרות/שניות מתוכננות לתרגילי משקל גוף שהתקדמו */
+  planReps: Record<string, number>;
+  /** החלפות תרגיל: תרגיל מקורי ← תרגיל חלופי */
+  swaps: Record<string, string>;
+  /** כמה אימוני הורדת עומס נשארו */
+  deloadLeft: number;
+  /** כמה אימונים עברו מאז הורדת העומס האחרונה */
+  sinceDeload: number;
+  /** ההתאמות (עם הסבר) שנעשו אחרי האימון האחרון */
+  notes: string[];
 }
+
+export interface Profile {
+  name: string;
+  /** ריק = עוד לא מילאה את שאלון ההצטרפות */
+  goal: Goal | "";
+  level: Level;
+  equipment: Equip;
+  minutes: number;
+  limits: Limit[];
+  consent: boolean;
+}
+
+const emptyProfile: Profile = { name: "", goal: "", level: "beginner", equipment: "home", minutes: 40, limits: [], consent: false };
 
 /* ───────── שמירה ב-localStorage ───────── */
 
 const KEY = "e2e:v2"; // v2: איפוס נתוני הבדיקה, וקטלוג שרירים חדש
-const empty: State = { workouts: [], bodyWeights: [], planWeights: {}, profile: { name: "" }, muscles: [], days: 3 };
+const empty: State = {
+  workouts: [],
+  bodyWeights: [],
+  planWeights: {},
+  profile: emptyProfile,
+  muscles: [],
+  days: 3,
+  planReps: {},
+  swaps: {},
+  deloadLeft: 0,
+  sinceDeload: 0,
+  notes: [],
+};
+
+const asRecord = (v: unknown): Record<string, number> =>
+  v && typeof v === "object" ? (v as Record<string, number>) : {};
+const asStrings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 
 function load(): State {
   try {
@@ -50,9 +107,14 @@ function load(): State {
       workouts: Array.isArray(parsed.workouts) ? parsed.workouts : [],
       bodyWeights: Array.isArray(parsed.bodyWeights) ? parsed.bodyWeights : [],
       planWeights: parsed.planWeights && typeof parsed.planWeights === "object" ? parsed.planWeights : {},
-      profile: { name: typeof parsed.profile?.name === "string" ? parsed.profile.name : "" },
-      muscles: Array.isArray(parsed.muscles) ? parsed.muscles.filter((m) => typeof m === "string") : [],
+      profile: { ...emptyProfile, ...(parsed.profile ?? {}), limits: asStrings(parsed.profile?.limits) as Limit[] },
+      muscles: asStrings(parsed.muscles),
       days: typeof parsed.days === "number" && parsed.days >= 2 && parsed.days <= 5 ? parsed.days : 3,
+      planReps: asRecord(parsed.planReps),
+      swaps: (parsed.swaps && typeof parsed.swaps === "object" ? parsed.swaps : {}) as Record<string, string>,
+      deloadLeft: typeof parsed.deloadLeft === "number" ? parsed.deloadLeft : 0,
+      sinceDeload: typeof parsed.sinceDeload === "number" ? parsed.sinceDeload : 0,
+      notes: asStrings(parsed.notes),
     };
   } catch {
     return empty;
@@ -106,17 +168,17 @@ export function mergeRemote(remote: Partial<State>): void {
     workouts.length === state.workouts.length &&
     bodyWeights.length === state.bodyWeights.length &&
     !remoteWins &&
-    !(state.muscles.length === 0 && (remote.muscles?.length ?? 0) > 0) &&
-    (state.profile.name || !remote.profile?.name) === state.profile.name
+    !(state.muscles.length === 0 && (remote.muscles?.length ?? 0) > 0)
   )
     return;
-  const name = state.profile.name || (typeof remote.profile?.name === "string" ? remote.profile.name : "");
   const useRemotePlan = state.muscles.length === 0 && Array.isArray(remote.muscles) && remote.muscles.length > 0;
   commit({
+    ...state,
     workouts,
     bodyWeights,
     planWeights,
-    profile: { name },
+    planReps: remoteWins ? { ...state.planReps, ...asRecord(remote.planReps) } : state.planReps,
+    profile: useRemotePlan ? { ...emptyProfile, ...remote.profile, name: state.profile.name || remote.profile?.name || "" } : state.profile,
     muscles: useRemotePlan ? (remote.muscles as string[]) : state.muscles,
     days: useRemotePlan && typeof remote.days === "number" ? remote.days : state.days,
   });
@@ -148,47 +210,74 @@ export function relativeDate(iso: string, now = new Date()): string {
 
 /* ───────── התאמת האימון הבא ───────── */
 
-export interface Adjustment {
-  ex: string;
-  delta: number;
-  text: string;
-}
+export const isDeload = (s: State): boolean => s.deloadLeft > 0;
 
-/** מה משתנה באימון הבא, לפי דירוג המאמץ (RPE). אותה לוגיקה גם מוצגת וגם נשמרת. */
-export function computeAdjustments(rpe: number, workout: ProgramWorkout): { changes: Adjustment[]; notes: string[] } {
-  const loaded = workout.exercises.filter((e) => e.unit === "ק״ג" && e.step > 0);
-  const label = (e: (typeof loaded)[number], mult: number) => {
-    const delta = +(e.step * mult).toFixed(1);
-    return { ex: e.id, delta, text: `${e.name}: +${delta} ק״ג באימון הבא` };
-  };
-  if (rpe <= 6) {
-    return { changes: loaded.map((e) => label(e, 2)), notes: ["האימון היה קל, אז מעלים בכל התרגילים עם משקל."] };
-  }
-  if (rpe <= 8) {
-    return {
-      changes: loaded.slice(0, 1).map((e) => label(e, 1)),
-      notes: ["שאר התרגילים נשארים באותו משקל. כדאי להוסיף חזרות לפני שמעלים."],
-    };
-  }
-  return {
-    changes: [],
-    notes: [
-      "המשקלים נשארים כמו היום.",
-      "אם גם האימון הבא ידורג 9 ומעלה, כדאי לשקול שבוע קל יותר.",
-    ],
-  };
-}
-
-/** המשקל ההתחלתי של תרגיל באימון: מהתוכנית שנשמרה, ואחרת מברירת המחדל */
+/** המשקל ההתחלתי של תרגיל באימון: מהתוכנית שנשמרה, ואחרת מברירת המחדל. בשבוע הורדת עומס: 90% */
 export function plannedWeight(exId: string, fallback: number, s: State = state): number {
-  return s.planWeights[exId] ?? fallback;
+  const base = s.planWeights[exId];
+  if (base === undefined) return fallback;
+  return isDeload(s) ? Math.round(base * 0.9 * 2) / 2 : base;
+}
+
+/** מכין אימון לביצוע: חזרות שהתקדמו, וסט אחד פחות בשבוע הורדת עומס */
+export function prepareWorkout(w: ProgramWorkout, s: State = state): ProgramWorkout {
+  return {
+    ...w,
+    exercises: w.exercises.map((e) => ({
+      ...e,
+      reps: s.planReps[e.id] ?? e.reps,
+      sets: isDeload(s) ? Math.max(2, e.sets - 1) : e.sets,
+    })),
+  };
+}
+
+interface Adaptation {
+  weights: Record<string, number>;
+  reps: Record<string, number>;
+  notes: string[];
+}
+
+const kg = (n: number) => `${+n.toFixed(1)} ק״ג`;
+
+/** ההתאמה אחרי אימון: התקדמות כפולה (קודם חזרות, אחר כך משקל) לפי הביצוע ודירוג המאמץ, עם משפט הסבר לכל שינוי */
+function adapt(workout: ProgramWorkout, sets: SetLog[], rpe: number): Adaptation {
+  const out: Adaptation = { weights: {}, reps: {}, notes: [] };
+  for (const ex of workout.exercises) {
+    const logged = sets.filter((l) => l.ex === ex.id);
+    if (logged.length === 0) continue;
+    const complete = logged.length >= ex.sets && logged.every((l) => l.reps >= ex.reps);
+    if (ex.unit === "ק״ג") {
+      const top = Math.max(...logged.map((l) => l.weight));
+      if (top <= 0) continue;
+      if (!complete) {
+        out.weights[ex.id] = top;
+        out.notes.push(`${ex.name}: נשאר ${kg(top)}, כי לא הגעת לכל החזרות בכל הסטים.`);
+      } else if (rpe >= 9) {
+        out.weights[ex.id] = top;
+        out.notes.push(`${ex.name}: נשאר ${kg(top)}, כי המאמץ היה גבוה (RPE ${rpe}).`);
+      } else {
+        const inc = rpe <= 6 ? ex.step * 2 : ex.step;
+        out.weights[ex.id] = +(top + inc).toFixed(1);
+        out.notes.push(`${ex.name}: +${kg(inc)} (${kg(top)} ← ${kg(top + inc)}), כי סיימת את כל החזרות ב-RPE ${rpe}.`);
+      }
+    } else if (complete && rpe <= 8) {
+      const base = findExercise(ex.id)?.reps ?? ex.reps;
+      const inc = ex.unit === "שניות" ? 5 : 1;
+      const next = Math.min(ex.reps + inc, Math.round(base * 1.5));
+      if (next > ex.reps) {
+        out.reps[ex.id] = next;
+        out.notes.push(`${ex.name}: ${ex.reps} ← ${next} ${ex.unit === "שניות" ? "שניות" : "חזרות"}, כי סיימת את כל הסטים ב-RPE ${rpe}.`);
+      }
+    }
+  }
+  return out;
 }
 
 /* ───────── פעולות ───────── */
 
-export function saveWorkout(workout: ProgramWorkout, sets: SetLog[], rpe: number): void {
+/** שומר אימון, מתאים את התוכנית ומחזיר את משפטי ההסבר להצגה */
+export function saveWorkout(workout: ProgramWorkout, sets: SetLog[], rpe: number): string[] {
   const volumeKg = sets.reduce((sum, s) => (findExercise(s.ex)?.unit === "ק״ג" ? sum + s.weight * s.reps : sum), 0);
-
   const log: WorkoutLog = {
     id: `${Date.now()}`,
     date: new Date().toISOString(),
@@ -199,31 +288,104 @@ export function saveWorkout(workout: ProgramWorkout, sets: SetLog[], rpe: number
     volumeKg,
   };
 
-  // המשקל שהתבצע בפועל (הגבוה ביותר לכל תרגיל) + ההתאמה לפי RPE
-  const done: Record<string, number> = {};
-  for (const s of sets) done[s.ex] = Math.max(done[s.ex] ?? 0, s.weight);
+  const goal = goalOf(state);
   const planWeights = { ...state.planWeights };
-  for (const ex of workout.exercises) {
-    if (ex.unit === "ק״ג" && done[ex.id] !== undefined) planWeights[ex.id] = done[ex.id];
-  }
-  for (const c of computeAdjustments(rpe, workout).changes) {
-    if (planWeights[c.ex] !== undefined && planWeights[c.ex] > 0) {
-      planWeights[c.ex] = +(planWeights[c.ex] + c.delta).toFixed(1);
+  const planReps = { ...state.planReps };
+  let notes: string[] = [];
+  let { deloadLeft, sinceDeload } = state;
+
+  if (deloadLeft > 0) {
+    // בשבוע הורדת עומס לא מעלים משקל
+    deloadLeft -= 1;
+    sinceDeload = 0;
+    notes.push(
+      deloadLeft > 0
+        ? "זה אימון הורדת עומס: משקלים קלים יותר כדי שהגוף יתאושש. נחזור להתקדמות בהמשך."
+        : "סיימת את שבוע הורדת העומס. האימון הבא חוזר למשקלים הרגילים.",
+    );
+  } else {
+    const a = adapt(workout, sets, rpe);
+    Object.assign(planWeights, a.weights);
+    Object.assign(planReps, a.reps);
+    notes = a.notes;
+    sinceDeload += 1;
+    const prev = state.workouts[state.workouts.length - 1];
+    const twoHard = rpe >= 9 && !!prev && prev.rpe >= 9;
+    if (twoHard || sinceDeload >= goal * 5) {
+      deloadLeft = goal;
+      notes.push(
+        twoHard
+          ? "שני אימונים ברצף ב-RPE 9 ומעלה, ולכן האימונים הבאים יהיו שבוע הורדת עומס."
+          : "עברו כמה שבועות של התקדמות, ולכן האימונים הבאים יהיו שבוע הורדת עומס.",
+      );
     }
   }
 
-  commit({ ...state, workouts: [...state.workouts, log], planWeights });
+  commit({
+    ...state,
+    workouts: [...state.workouts, log],
+    planWeights,
+    planReps,
+    deloadLeft,
+    sinceDeload,
+    notes,
+  });
+  return notes;
 }
 
 export function setName(name: string): void {
-  commit({ ...state, profile: { name: name.trim().slice(0, 40) } });
+  commit({ ...state, profile: { ...state.profile, name: name.trim().slice(0, 40) } });
+}
+
+/** שמירת תוצאות השאלון והתוכנית. החלפות תרגיל קודמות מתאפסות */
+export function setupPlan(profile: Profile, muscles: string[], days: number): void {
+  commit({
+    ...state,
+    profile: { ...profile, name: profile.name.trim().slice(0, 40) },
+    muscles: muscles.length ? muscles : BALANCED_MUSCLES,
+    days,
+    swaps: {},
+  });
+}
+
+export const planOptions = (s: State): PlanOptions => ({
+  ...defaultPlanOptions,
+  equipment: s.profile.equipment,
+  limits: s.profile.limits,
+  minutes: s.profile.minutes,
+  goal: s.profile.goal || "muscle",
+  level: s.profile.level,
+  swaps: s.swaps,
+});
+
+/** האם השאלון הושלם */
+export const isOnboarded = (s: State): boolean => s.profile.goal !== "" && s.profile.consent && s.muscles.length > 0;
+
+/**
+ * מחליף תרגיל בתרגיל חלופי לאותו שריר (לפי ציוד ומגבלות), ושומר את ההחלפה לאימונים הבאים.
+ * מחזיר את התרגיל החדש, או null אם אין חלופה.
+ */
+export function swapExercise(currentId: string, inWorkout: string[]): Exercise | null {
+  const opts = planOptions(state);
+  const current = library.find((e) => e.id === currentId);
+  if (!current) return null;
+  const options = candidates(current.muscle, opts).filter((e) => e.id === currentId || !inWorkout.includes(e.id));
+  if (options.length < 2) return null;
+  const next = options[(options.findIndex((e) => e.id === currentId) + 1) % options.length];
+  const original = Object.keys(state.swaps).find((k) => state.swaps[k] === currentId) ?? currentId;
+  const swaps = { ...state.swaps };
+  if (next.id === original) delete swaps[original];
+  else swaps[original] = next.id;
+  commit({ ...state, swaps });
+  return tune(next, opts);
 }
 
 let programCache: { key: string; value: Program } | null = null;
 /** התוכנית הנוכחית, נגזרת מהשרירים שנבחרו */
 export function getProgram(s: State): Program {
-  const key = `${s.days}|${s.muscles.join(",")}`;
-  if (programCache?.key !== key) programCache = { key, value: buildProgram(s.muscles, s.days) };
+  const opts = planOptions(s);
+  const key = `${s.days}|${s.muscles.join(",")}|${JSON.stringify(opts)}`;
+  if (programCache?.key !== key) programCache = { key, value: buildProgram(s.muscles, s.days, opts) };
   return programCache.value;
 }
 
