@@ -1368,3 +1368,47 @@
   padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
 }
+
+/* ----- גוף האדם ----- */
+.body-map {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.body-svg {
+  width: min(100%, 230px);
+  height: auto;
+  touch-action: manipulation;
+}
+.body-base circle,
+.body-base rect,
+.body-base path {
+  fill: var(--surface-2, rgba(255, 255, 255, 0.04));
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.body-muscle {
+  cursor: pointer;
+  outline: none;
+}
+.body-muscle .shape {
+  fill: rgba(255, 255, 255, 0.1);
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1;
+  transition: fill 0.15s;
+}
+.body-muscle:hover .shape,
+.body-muscle:focus-visible .shape {
+  fill: rgba(255, 255, 255, 0.22);
+}
+.body-muscle.is-on .shape {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.body-hint {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 14px;
+  color: var(--muted);
+}

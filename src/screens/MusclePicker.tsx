@@ -2,6 +2,7 @@ import { useState } from "react";
 import { DAY_OPTIONS, allMuscles, buildProgram, muscleCategories } from "../data";
 import { CheckIcon, XIcon } from "../components/Icons";
 import { setPlan, useStore } from "../store";
+import BodyMap from "../components/BodyMap";
 
 interface Props {
   /** כשחסר, אי אפשר לסגור (בחירה ראשונה) */
@@ -35,6 +36,10 @@ export default function MusclePicker({ onClose }: Props) {
       </header>
 
       <div className="picker-body">
+        <section className="card">
+          <BodyMap selected={selected} onToggle={toggle} />
+        </section>
+        <p className="eyebrow">או לפי קטגוריות</p>
         {muscleCategories.map((cat) => {
           const ids = cat.muscles.map((m) => m.id);
           const count = ids.filter((id) => selected.includes(id)).length;
