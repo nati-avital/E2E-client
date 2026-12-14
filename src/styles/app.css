@@ -1844,3 +1844,12 @@
     transition: none;
   }
 }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field-error {
+  color: var(--danger);
+}

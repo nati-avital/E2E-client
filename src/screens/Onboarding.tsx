@@ -3,7 +3,7 @@ import { BALANCED_MUSCLES, DAY_OPTIONS, allMuscles, buildProgram, type Equip, ty
 import BodyMap from "../components/BodyMap";
 import { CheckIcon, XIcon } from "../components/Icons";
 import { ADDRESS_OPTIONS, pick } from "../gender";
-import { planOptions, setupPlan, useStore, type Profile } from "../store";
+import { addBodyWeight, planOptions, setupPlan, useStore, type Profile } from "../store";
 
 interface Props {
   /** כשמעדכנים שאלון קיים אפשר לסגור */
@@ -26,7 +26,11 @@ const limitOptions: { id: Limit; title: string }[] = [
   { id: "shoulders", title: "כתפיים" },
 ];
 const MINUTES = [20, 30, 45, 60];
-const STEPS = 6;
+
+const parseNum = (v: string): number => parseFloat(v.replace(",", "."));
+const heightOk = (v: string) => v.trim() === "" || (parseNum(v) >= 100 && parseNum(v) <= 250);
+const weightOk = (v: string) => v.trim() === "" || (parseNum(v) >= 25 && parseNum(v) <= 300);
+const STEPS = 7;
 
 function Choice({ on, onClick, title, sub }: { on: boolean; onClick: () => void; title: string; sub?: string }) {
   return (
@@ -55,6 +59,9 @@ export default function Onboarding({ onClose }: Props) {
   const [step, setStep] = useState(0);
   const [p, setP] = useState<Profile>({ ...store.profile, goal: store.profile.goal || "muscle" });
   const [days, setDays] = useState(store.days);
+  const lastWeight = store.bodyWeights[store.bodyWeights.length - 1]?.kg;
+  const [heightStr, setHeightStr] = useState(store.profile.heightCm ? String(store.profile.heightCm) : "");
+  const [weightStr, setWeightStr] = useState(lastWeight ? String(lastWeight) : "");
   const [muscles, setMuscles] = useState<string[]>(store.muscles);
 
   const g = (f: string, m: string, n: string = f) => pick(p.address, f, m, n);
@@ -69,10 +76,14 @@ export default function Onboarding({ onClose }: Props) {
     setMuscles((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
 
   const preview = buildProgram(muscles, days, { ...planOptions(store), equipment: p.equipment, limits: p.limits, minutes: p.minutes, goal: p.goal || "muscle", level: p.level, swaps: {} });
-  const canNext = step === 4 ? p.consent : step === 5 ? muscles.length > 0 : true;
+  const canNext =
+    step === 4 ? heightOk(heightStr) && weightOk(weightStr) : step === 5 ? p.consent : step === 6 ? muscles.length > 0 : true;
 
   const finish = () => {
-    setupPlan(p, muscles, days);
+    const height = parseNum(heightStr);
+    setupPlan({ ...p, heightCm: height >= 100 && height <= 250 ? Math.round(height) : 0 }, muscles, days);
+    const weight = parseNum(weightStr);
+    if (weight >= 25 && weight <= 300 && weight !== lastWeight) addBodyWeight(+weight.toFixed(1));
     onClose?.();
   };
 
@@ -150,6 +161,35 @@ export default function Onboarding({ onClose }: Props) {
         )}
 
         {step === 4 && (
+          <Step title="מדדי גוף" hint="לא חובה. הגובה והמשקל נשמרים אצלך, והמשקל מתחיל את גרף ההתקדמות. אפשר לעדכן בכל רגע.">
+            <label className="field">
+              <span className="eyebrow">גובה (ס״מ)</span>
+              <input
+                className="weight-input"
+                inputMode="decimal"
+                placeholder="למשל 170"
+                aria-label="גובה בסנטימטרים"
+                value={heightStr}
+                onChange={(e) => setHeightStr(e.target.value)}
+              />
+              {!heightOk(heightStr) && <span className="small field-error">{g("הזיני", "הזן", "הזינו")} גובה בין 100 ל-250 ס״מ.</span>}
+            </label>
+            <label className="field">
+              <span className="eyebrow">משקל (ק״ג)</span>
+              <input
+                className="weight-input"
+                inputMode="decimal"
+                placeholder="למשל 68.5"
+                aria-label="משקל בקילוגרמים"
+                value={weightStr}
+                onChange={(e) => setWeightStr(e.target.value)}
+              />
+              {!weightOk(weightStr) && <span className="small field-error">{g("הזיני", "הזן", "הזינו")} משקל בין 25 ל-300 ק״ג.</span>}
+            </label>
+          </Step>
+        )}
+
+        {step === 5 && (
           <Step title="מגבלות ובריאות" hint={`נימנע מתרגילים שעלולים להכביד על האזורים ש${g("תסמני", "תסמן", "תסמנו")}.`}>
             <div className="chips">
               {limitOptions.map((l) => (
@@ -168,7 +208,7 @@ export default function Onboarding({ onClose }: Props) {
           </Step>
         )}
 
-        {step === 5 && (
+        {step === 6 && (
           <>
             <h1 className="screen-title">אילו שרירים לחזק?</h1>
             <p className="muted small">{g("לחצי", "לחץ", "לחצו")} על הגוף, או {g("בחרי", "בחר", "בחרו")} תוכנית מאוזנת לכל הגוף.</p>
@@ -202,7 +242,7 @@ export default function Onboarding({ onClose }: Props) {
         )}
         {step < STEPS - 1 ? (
           <button className="btn btn-primary btn-lg" disabled={!canNext} onClick={() => setStep(step + 1)}>
-            {step === 4 && !p.consent ? "יש לאשר את ההצהרה" : "המשך"}
+            {step === 5 && !p.consent ? "יש לאשר את ההצהרה" : "המשך"}
           </button>
         ) : (
           <button className="btn btn-primary btn-lg" disabled={!canNext || preview.workouts.length === 0} onClick={finish}>

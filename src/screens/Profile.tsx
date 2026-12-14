@@ -149,6 +149,8 @@ export default function Profile({ onEditPlan, onEditQuiz }: { onEditPlan: () => 
           האימונים רצים בסבב. אחרי כל אימון המשקלים מתעדכנים לפי דירוג המאמץ שלך.
         </p>
         <p className="muted small">
+          {store.profile.heightCm > 0 && `גובה ${store.profile.heightCm} ס״מ · `}
+          {store.bodyWeights.length > 0 && `משקל ${store.bodyWeights[store.bodyWeights.length - 1].kg} ק״ג · `}
           {{ muscle: "בניית שריר", strength: "התחזקות", health: "בריאות ותנועתיות", "": "" }[store.profile.goal]} ·{" "}
           {{ beginner: g("מתחילה", "מתחיל", "מתחילים"), intermediate: g("בינונית", "בינוני", "רמה בינונית"), advanced: g("מתקדמת", "מתקדם", "רמה מתקדמת") }[store.profile.level]} ·{" "}
           {{ none: "ללא ציוד", home: "ציוד ביתי", gym: "חדר כושר" }[store.profile.equipment]} · {store.profile.minutes} דקות

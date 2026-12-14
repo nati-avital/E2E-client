@@ -81,9 +81,11 @@ export interface Profile {
   minutes: number;
   limits: Limit[];
   consent: boolean;
+  /** גובה בס״מ. 0 = לא הוזן */
+  heightCm: number;
 }
 
-const emptyProfile: Profile = { name: "", address: "n", goal: "", level: "beginner", equipment: "home", minutes: 40, limits: [], consent: false };
+const emptyProfile: Profile = { name: "", address: "n", goal: "", level: "beginner", equipment: "home", minutes: 40, limits: [], consent: false, heightCm: 0 };
 
 /* ───────── שמירה ב-localStorage ───────── */
 
