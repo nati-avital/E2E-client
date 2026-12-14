@@ -1,0 +1,398 @@
+/* ===== מעטפת הדמו: בורר עיצובים, מסגרת טלפון וגלריה ===== */
+:root {
+  --shell-bg: #eeede9;
+  --shell-text: #16171a;
+  --shell-muted: #686b72;
+  --shell-card: #ffffff;
+  --shell-border: #dcdad4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--shell-bg);
+  color: var(--shell-text);
+  font-family: "Heebo", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.shell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 18px 28px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--shell-text);
+}
+
+.brand strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.brand span {
+  font-size: 12.5px;
+  color: var(--shell-muted);
+}
+
+.view-toggle {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--shell-card);
+  border: 1px solid var(--shell-border);
+  border-radius: 999px;
+}
+
+.view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--shell-muted);
+  cursor: pointer;
+}
+
+.view-toggle button.is-active {
+  background: var(--shell-text);
+  color: #fff;
+}
+
+/* ----- תצוגת עיצוב אחד ----- */
+.single {
+  display: grid;
+  grid-template-columns: 270px auto 290px;
+  gap: 44px;
+  justify-content: center;
+  align-items: start;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 8px 28px 48px;
+}
+
+.design-picker {
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.design-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--shell-card);
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.design-option:hover {
+  transform: translateY(-1px);
+}
+
+.design-option.is-active {
+  border-color: var(--shell-text);
+  box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.35);
+}
+
+.design-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(22, 23, 26, 0.07);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.design-swatch {
+  display: flex;
+  flex: none;
+  width: 42px;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.design-swatch i {
+  flex: 1;
+}
+
+.design-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.design-text strong {
+  font-size: 15px;
+}
+
+.design-text span {
+  font-size: 12.5px;
+  color: var(--shell-muted);
+}
+
+.stage {
+  display: flex;
+  justify-content: center;
+}
+
+.phone {
+  position: relative;
+  flex: none;
+  box-sizing: content-box;
+  width: 390px;
+  height: 844px;
+  padding: 12px;
+  border-radius: 58px;
+  background: #0e0f11;
+  box-shadow:
+    inset 0 0 0 2px #2b2d33,
+    0 40px 80px -30px rgba(0, 0, 0, 0.45),
+    0 12px 30px -12px rgba(0, 0, 0, 0.3);
+}
+
+.phone::before {
+  content: "";
+  position: absolute;
+  top: 23px;
+  left: 50%;
+  z-index: 50;
+  width: 118px;
+  height: 34px;
+  margin-left: -59px;
+  border-radius: 20px;
+  background: #000;
+  pointer-events: none;
+}
+
+.phone > .app {
+  border-radius: 46px;
+}
+
+.design-notes {
+  position: sticky;
+  top: 20px;
+  padding: 22px;
+  background: var(--shell-card);
+  border-radius: 20px;
+}
+
+.notes-eyebrow {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--shell-muted);
+}
+
+.design-notes h2 {
+  margin: 4px 0 8px;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.design-notes p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.design-notes ul {
+  margin: 0;
+  padding-inline-start: 18px;
+  color: var(--shell-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.design-notes li + li {
+  margin-top: 6px;
+}
+
+/* ----- גלריה: כל העיצובים ----- */
+.gallery {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px 26px;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 8px 28px 56px;
+}
+
+.gallery-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+}
+
+.phone-sm {
+  zoom: 0.64;
+}
+
+.gallery-item figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--shell-card);
+  border-radius: 14px;
+}
+
+.gallery-item figcaption strong {
+  display: block;
+  font-size: 14.5px;
+}
+
+.gallery-item figcaption span span {
+  font-size: 12px;
+  color: var(--shell-muted);
+}
+
+.open-btn {
+  margin-inline-start: auto;
+  padding: 6px 12px;
+  border: 1px solid var(--shell-border);
+  border-radius: 999px;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.open-btn:hover {
+  background: var(--shell-text);
+  color: #fff;
+}
+
+/* ----- מסכים צרים ----- */
+@media (max-width: 1200px) {
+  .single {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 22px;
+  }
+
+  .design-picker {
+    position: static;
+    flex-direction: row;
+    width: 100%;
+    max-width: 820px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .design-option {
+    flex: none;
+  }
+
+  .design-notes {
+    position: static;
+    max-width: 560px;
+  }
+}
+
+@media (max-width: 560px) {
+  .shell-header {
+    padding: 10px 12px;
+  }
+
+  .brand span {
+    display: none;
+  }
+
+  .view-toggle button {
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+
+  .single {
+    padding: 0 0 24px;
+    gap: 12px;
+  }
+
+  .design-picker {
+    padding: 0 12px;
+  }
+
+  .design-option {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .design-option .design-swatch,
+  .design-text span {
+    display: none;
+  }
+
+  .single .phone {
+    width: 100%;
+    height: calc(100dvh - 118px);
+    min-height: 600px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .single .phone::before {
+    display: none;
+  }
+
+  .single .phone > .app {
+    border-radius: 0;
+  }
+
+  .stage {
+    width: 100%;
+  }
+
+  .design-notes {
+    margin: 0 12px;
+  }
+
+  .gallery {
+    padding: 8px 8px 40px;
+  }
+
+  .phone-sm {
+    zoom: 0.78;
+  }
+}

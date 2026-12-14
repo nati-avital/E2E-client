@@ -1,0 +1,369 @@
+/* ===== 5 כיווני העיצוב ===== */
+
+/* 1. אנרגיה – כהה, נאון, ספורטיבי */
+.theme-energy {
+  --bg: #0b0d10;
+  --surface: #15181d;
+  --surface-2: #1f242b;
+  --text: #f4f6f8;
+  --muted: #8b939e;
+  --accent: #c6ff3d;
+  --accent-strong: #c6ff3d;
+  --accent-ink: #0b0d10;
+  --accent-soft: rgba(198, 255, 61, 0.12);
+  --border: #262b33;
+  --ring-track: #232830;
+  --chart-muted: #2b3139;
+  --success: #c6ff3d;
+  --success-soft: rgba(198, 255, 61, 0.12);
+  --danger: #ff6464;
+  --radius: 24px;
+  --radius-sm: 18px;
+  --btn-radius: 18px;
+  --shadow: none;
+  --card-border: 1px solid #1f242b;
+  --font-body: "Rubik", system-ui, sans-serif;
+  --font-display: "Rubik", system-ui, sans-serif;
+  --display-weight: 900;
+  --tabbar-bg: #15181d;
+  --btn-shadow: 0 10px 28px -8px rgba(198, 255, 61, 0.55);
+  --eyebrow: #c6ff3d;
+}
+
+.theme-energy .tabbar {
+  margin: 0 14px 24px;
+  padding: 8px 6px;
+  border: 1px solid #262b33;
+  border-radius: 28px;
+}
+
+.theme-energy .tab.is-active svg {
+  filter: drop-shadow(0 0 8px rgba(198, 255, 61, 0.7));
+}
+
+.theme-energy .ring-progress {
+  filter: drop-shadow(0 0 10px rgba(198, 255, 61, 0.45));
+}
+
+.theme-energy .ring-side .eyebrow {
+  color: var(--accent);
+}
+
+.theme-energy .workout-card {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(198, 255, 61, 0.1), transparent 60%),
+    var(--surface);
+}
+
+/* 2. מינימל – נקי, בהיר, ממוקד */
+.theme-minimal {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f3f4f6;
+  --text: #0e1116;
+  --muted: #6b7280;
+  --accent: #2f6bff;
+  --accent-strong: #2f6bff;
+  --accent-ink: #ffffff;
+  --accent-soft: #eef3ff;
+  --border: #e7e8eb;
+  --ring-track: #ecedf0;
+  --chart-muted: #e3e6ec;
+  --success: #128a45;
+  --success-soft: #e8f7ee;
+  --danger: #d93a3f;
+  --radius: 14px;
+  --radius-sm: 12px;
+  --btn-radius: 12px;
+  --shadow: none;
+  --card-border: 1px solid #e7e8eb;
+  --font-body: "Assistant", system-ui, sans-serif;
+  --font-display: "Assistant", system-ui, sans-serif;
+  --display-weight: 700;
+  --tabbar-bg: #ffffff;
+  --bar-radius: 3px;
+}
+
+.theme-minimal .greeting {
+  font-size: 28px;
+  letter-spacing: -0.01em;
+}
+
+.theme-minimal .metric {
+  border: 0;
+  background: var(--surface-2);
+}
+
+.theme-minimal .home-list .workout-card {
+  border-color: var(--text);
+}
+
+.theme-minimal .coach-nudge {
+  border-style: dashed;
+}
+
+/* 3. רוגע – חם, רך, מכוון בריאות */
+.theme-calm {
+  --bg: #f6f1ea;
+  --surface: #fffbf6;
+  --surface-2: #efe7dc;
+  --text: #2e2a24;
+  --muted: #857b6e;
+  --accent: #6b8f71;
+  --accent-strong: #4f7356;
+  --accent-2: #d9825b;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3ecdf;
+  --border: #e8dfd2;
+  --ring-track: #eae1d4;
+  --chart-muted: #e2d6c6;
+  --success: #4f7356;
+  --success-soft: #e3ecdf;
+  --danger: #b84d33;
+  --radius: 30px;
+  --radius-sm: 22px;
+  --btn-radius: 999px;
+  --shadow: 0 12px 30px -20px rgba(80, 60, 30, 0.45);
+  --card-border: 0;
+  --font-body: "Assistant", system-ui, sans-serif;
+  --font-display: "Varela Round", system-ui, sans-serif;
+  --display-weight: 400;
+  --tabbar-bg: #fffbf6;
+  --bar-radius: 8px;
+  --premium-bg: linear-gradient(135deg, #6b8f71, #8aa98d);
+}
+
+.theme-calm .tabbar {
+  margin: 0 16px 24px;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 32px;
+  box-shadow: 0 14px 30px -18px rgba(80, 60, 30, 0.55);
+}
+
+.theme-calm .greeting {
+  font-size: 27px;
+}
+
+.theme-calm .week-day.is-done .week-day-dot {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+}
+
+.theme-calm .bar-current {
+  fill: var(--accent-2);
+}
+
+.theme-calm .streak {
+  color: var(--accent-2);
+}
+
+/* 4. בולד – טיפוגרפי, חד, נועז */
+.theme-bold {
+  --bg: #f2f0eb;
+  --surface: #ffffff;
+  --surface-2: #e7e3db;
+  --text: #111111;
+  --muted: #5b5852;
+  --accent: #ff4d00;
+  --accent-strong: #e64500;
+  --accent-ink: #111111;
+  --accent-soft: #ffe2d4;
+  --border: #111111;
+  --ring-track: #d6d1c7;
+  --chart-muted: #cfc9bd;
+  --success: #111111;
+  --success-soft: #c9f24a;
+  --danger: #d62d00;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --btn-radius: 0px;
+  --icon-radius: 0px;
+  --chip-radius: 0px;
+  --dot-radius: 0px;
+  --toggle-radius: 0px;
+  --input-radius: 0px;
+  --bubble-radius: 0px;
+  --bubble-tail: 0px;
+  --bar-radius: 0px;
+  --shadow: 4px 4px 0 #111111;
+  --card-border: 2px solid #111111;
+  --btn-border: 2px solid #111111;
+  --icon-border: 2px solid #111111;
+  --chip-border: 2px solid #111111;
+  --toggle-border: 2px solid #111111;
+  --btn-shadow: 4px 4px 0 #111111;
+  --font-body: "Heebo", system-ui, sans-serif;
+  --font-display: "Secular One", "Heebo", sans-serif;
+  --display-weight: 400;
+  --tabbar-bg: #111111;
+  --tab-muted: #8c8a85;
+  --tab-active: #ff4d00;
+  --premium-btn-text: #ff4d00;
+}
+
+.theme-bold .tabbar {
+  border-top: 0;
+}
+
+.theme-bold .greeting {
+  font-size: 30px;
+}
+
+.theme-bold .chip,
+.theme-bold .icon-btn,
+.theme-bold .streak {
+  background: #ffffff;
+}
+
+.theme-bold .exercise-preview li,
+.theme-bold .records li,
+.theme-bold .settings li,
+.theme-bold .list-row {
+  border-bottom-width: 2px;
+}
+
+.theme-bold .week-day-dot,
+.theme-bold .option,
+.theme-bold .rpe-option {
+  border-width: 2px;
+  border-color: #111111;
+}
+
+.theme-bold .composer input {
+  border: 2px solid #111111;
+}
+
+.theme-bold .btn-primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #111111;
+}
+
+.theme-bold .toggle-knob {
+  top: 2px;
+  box-shadow: none;
+  border: 2px solid #111111;
+}
+
+.theme-bold .toggle.is-on .toggle-knob {
+  inset-inline-start: 20px;
+}
+
+.theme-bold .metric strong,
+.theme-bold .stepper-value,
+.theme-bold .big-number,
+.theme-bold .ring-value {
+  font-family: "Secular One", sans-serif;
+  font-weight: 400;
+}
+
+.theme-bold .exercise-media {
+  background: #111111;
+}
+
+.theme-bold .exercise-media .figure-body,
+.theme-bold .exercise-media .figure-bar::before,
+.theme-bold .exercise-media .figure-bar::after {
+  background: #f2f0eb;
+}
+
+/* 5. זכוכית – פרימיום, שכבות, עומק */
+.theme-glass {
+  --bg: #160d3d;
+  --bg-image:
+    radial-gradient(circle at 90% 2%, rgba(255, 95, 162, 0.75) 0%, transparent 38%),
+    radial-gradient(circle at 0% 45%, rgba(61, 217, 235, 0.55) 0%, transparent 36%),
+    radial-gradient(circle at 80% 95%, rgba(123, 92, 255, 0.6) 0%, transparent 40%),
+    linear-gradient(170deg, #2a1b6e 0%, #120b33 75%);
+  --surface: rgba(255, 255, 255, 0.1);
+  --surface-2: rgba(255, 255, 255, 0.14);
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.68);
+  --accent: #ff5fa2;
+  --accent-2: #3dd9eb;
+  --accent-strong: #ff9ac6;
+  --accent-ink: #140c38;
+  --accent-soft: rgba(255, 95, 162, 0.18);
+  --border: rgba(255, 255, 255, 0.16);
+  --ring-track: rgba(255, 255, 255, 0.14);
+  --chart-muted: rgba(255, 255, 255, 0.22);
+  --success: #6ef2c2;
+  --success-soft: rgba(110, 242, 194, 0.16);
+  --danger: #ff8a98;
+  --radius: 26px;
+  --radius-sm: 20px;
+  --btn-radius: 999px;
+  --shadow: 0 20px 40px -26px rgba(0, 0, 0, 0.7);
+  --card-border: 1px solid rgba(255, 255, 255, 0.18);
+  --font-body: "Heebo", system-ui, sans-serif;
+  --font-display: "Heebo", system-ui, sans-serif;
+  --display-weight: 800;
+  --tabbar-bg: rgba(255, 255, 255, 0.1);
+  --btn-primary-bg: linear-gradient(100deg, #3dd9eb, #ff5fa2);
+  --premium-bg: linear-gradient(120deg, rgba(61, 217, 235, 0.9), rgba(255, 95, 162, 0.9));
+  --premium-btn-text: #ffffff;
+  --bar-radius: 6px;
+}
+
+.theme-glass .card,
+.theme-glass .metric,
+.theme-glass .stepper,
+.theme-glass .bubble-coach,
+.theme-glass .option,
+.theme-glass .rpe-option,
+.theme-glass .tabbar,
+.theme-glass .exercise-media {
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.theme-glass .tabbar {
+  margin: 0 14px 24px;
+  padding: 8px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 30px;
+}
+
+.theme-glass .tab.is-active {
+  color: #ffffff;
+}
+
+.theme-glass .tab.is-active svg {
+  color: #ff9ac6;
+}
+
+.theme-glass .bar-current,
+.theme-glass .progress-fill {
+  fill: #3dd9eb;
+  background: linear-gradient(90deg, #3dd9eb, #ff5fa2);
+}
+
+.theme-glass .spark-line {
+  stroke: #3dd9eb;
+}
+
+.theme-glass .spark-dot {
+  fill: #3dd9eb;
+}
+
+.theme-glass .btn-on-accent {
+  background: #140c38;
+}
+
+.theme-glass .premium-card .eyebrow,
+.theme-glass .premium-card {
+  color: #140c38;
+}
+
+.theme-glass .week-day.is-done .week-day-dot {
+  background: linear-gradient(135deg, #3dd9eb, #ff5fa2);
+  border-color: transparent;
+}
+
+.theme-glass .composer input {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.theme-glass .bubble-me {
+  color: #140c38;
+}
