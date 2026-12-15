@@ -1,3 +1,4 @@
+import { hasDraft } from "../draft";
 import ActivityRings from "../components/ActivityRings";
 import { Sparkline } from "../components/Charts";
 import { CheckIcon, ClockIcon, FlameIcon, PlayIcon, TrophyIcon } from "../components/Icons";
@@ -44,6 +45,7 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
   const store = useStore();
   const ready = useReady(200);
   const next = nextWorkout(store);
+  const resumable = next ? hasDraft(next.id) : false;
   const workout = next ? prepareWorkout(next, store) : null;
   const program = getProgram(store);
   const goal = goalOf(store);
@@ -120,7 +122,7 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
           </div>
 
           <button className="btn btn-primary btn-block btn-lg btn-pulse" onClick={onStart}>
-            <PlayIcon size={20} /> {completedToday ? "אימון נוסף" : "התחל אימון"}
+            <PlayIcon size={20} /> {resumable ? "המשך אימון" : completedToday ? "אימון נוסף" : "התחל אימון"}
           </button>
 
           <ol className="exercise-preview">

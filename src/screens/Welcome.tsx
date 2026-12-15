@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
+import Runner from "../components/Runner";
 import { setWelcomed } from "../store";
 import { signInWithEmail, signInWithGoogle, syncEnabled } from "../sync";
 
@@ -27,15 +28,23 @@ export default function Welcome() {
   return (
     <div className="welcome" role="main">
       <div className="welcome-top">
-        <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden>
-          <rect width="64" height="64" rx="16" fill="var(--accent)" />
-          <path d="M8 34h12l5-12 8 24 6-16 4 4h13" fill="none" stroke="var(--accent-ink)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <h1 className="welcome-title">ברוכים הבאים ל-E2E</h1>
-        <p className="muted">מאמן הכושר האישי שלך, שמתאים את האימון הבא למה שעשית.</p>
+        <div className="welcome-hero" aria-hidden>
+          <span className="hero-glow" />
+          <span className="hero-ring" />
+          <span className="hero-ring hero-ring-2" />
+          <Runner hero />
+        </div>
+        <h1 className="welcome-title reveal" style={{ "--i": 1 } as CSSProperties}>
+          ברוכים הבאים ל-<span className="welcome-brand">E2E</span>
+        </h1>
+        <p className="muted reveal" style={{ "--i": 2 } as CSSProperties}>
+          מאמן הכושר האישי שלך, שמתאים את האימון הבא למה שעשית.
+        </p>
         <ul className="welcome-points">
-          {points.map((p) => (
-            <li key={p}>{p}</li>
+          {points.map((p, i) => (
+            <li key={p} className="reveal" style={{ "--i": 3 + i } as CSSProperties}>
+              {p}
+            </li>
           ))}
         </ul>
       </div>

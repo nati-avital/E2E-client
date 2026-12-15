@@ -1,3 +1,4 @@
+import { clearDraft } from "./draft";
 import { useSyncExternalStore } from "react";
 import type { Address } from "./gender";
 import {
@@ -360,6 +361,7 @@ export function setName(name: string): void {
 
 /** שמירת תוצאות השאלון והתוכנית. החלפות תרגיל קודמות מתאפסות */
 export function setupPlan(profile: Profile, muscles: string[], days: number): void {
+  clearDraft(); // טיוטה של תוכנית קודמת כבר לא רלוונטית
   commit({
     ...state,
     profile: { ...profile, name: profile.name.trim().slice(0, 40) },
@@ -414,6 +416,7 @@ export function getProgram(s: State): Program {
 export const goalOf = (s: State): number => getProgram(s).weeklyGoal || s.days;
 
 export function setPlan(muscles: string[], days: number): void {
+  clearDraft();
   commit({ ...state, muscles, days });
 }
 
@@ -434,6 +437,7 @@ export function addBodyWeight(kg: number): void {
 }
 
 export function resetAll(): void {
+  clearDraft();
   commit(empty);
 }
 

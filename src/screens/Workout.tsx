@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { allMuscles, type ProgramWorkout } from "../data";
 import { getState, plannedWeight, prepareWorkout, saveWorkout, swapExercise } from "../store";
 import { haptic, useWakeLock } from "../hooks";
+import { clearDraft, loadDraft, saveDraft } from "../draft";
 import type { Exercise } from "../data";
 import { useG } from "../gender";
 import { CheckIcon, MinusIcon, PlusIcon, SkipIcon, SparkIcon, XIcon } from "../components/Icons";
@@ -33,26 +34,58 @@ interface Props {
 
 export default function Workout({ workout, onClose, onComplete }: Props) {
   const g = useG();
-  const startedAt = useRef(Date.now());
-  const [exercises, setExercises] = useState<Exercise[]>(workout.exercises);
+  const [draft] = useState(() => loadDraft(workout.id));
+  const [resumed, setResumed] = useState(() => draft !== null && (draft.log.length > 0 || draft.done));
+  const startedAt = useRef(draft?.startedAt ?? Date.now());
+  const [exercises, setExercises] = useState<Exercise[]>(draft?.exercises ?? workout.exercises);
   const [summaryNotes, setSummaryNotes] = useState<string[]>([]);
   const [swapMsg, setSwapMsg] = useState<string | null>(null);
-  const [exIndex, setExIndex] = useState(0);
-  const [setIndex, setSetIndex] = useState(0);
-  const [phase, setPhase] = useState<Phase>("set");
+  const [exIndex, setExIndex] = useState(draft?.exIndex ?? 0);
+  const [setIndex, setSetIndex] = useState(draft?.setIndex ?? 0);
+  const [phase, setPhase] = useState<Phase>(draft?.done ? "rpe" : "set");
   const [restEnd, setRestEnd] = useState(0);
   const [rest, setRest] = useState(0);
   const [large, setLarge] = useState(() => localStorage.getItem(LARGE_KEY) === "1");
   const [rpe, setRpe] = useState<number | null>(null);
-  const [weights, setWeights] = useState(() => exercises.map((e) => plannedWeight(e.id, 0)));
-  const [reps, setReps] = useState(() => exercises.map((e) => e.reps));
-  const [log, setLog] = useState<{ ex: number; weight: number; reps: number }[]>([]);
+  const [weights, setWeights] = useState(() => draft?.weights ?? exercises.map((e) => plannedWeight(e.id, 0)));
+  const [reps, setReps] = useState(() => draft?.reps ?? exercises.map((e) => e.reps));
+  const [log, setLog] = useState<{ ex: number; weight: number; reps: number }[]>(draft?.log ?? []);
 
   const ex = exercises[exIndex];
   const totalSets = exercises.reduce((s, e) => s + e.sets, 0);
   const doneSets = log.length;
 
   useWakeLock(phase !== "summary");
+
+  // טיוטה: נשמרת אחרי כל שינוי, ונמחקת כשהאימון נשמר או מתחילים מחדש
+  useEffect(() => {
+    if (phase === "summary" || (log.length === 0 && phase !== "rpe")) return;
+    saveDraft({
+      workoutId: workout.id,
+      startedAt: startedAt.current,
+      exercises,
+      exIndex,
+      setIndex,
+      log,
+      weights,
+      reps,
+      done: phase === "rpe",
+    });
+  }, [phase, log, exercises, exIndex, setIndex, weights, reps, workout.id]);
+
+  const restart = () => {
+    clearDraft();
+    startedAt.current = Date.now();
+    setExercises(workout.exercises);
+    setExIndex(0);
+    setSetIndex(0);
+    setLog([]);
+    setWeights(workout.exercises.map((e) => plannedWeight(e.id, 0)));
+    setReps(workout.exercises.map((e) => e.reps));
+    setRpe(null);
+    setPhase("set");
+    setResumed(false);
+  };
 
   // הטיימר נמדד לפי שעת סיום ולא לפי ספירה, כדי שיהיה מדויק גם כשהמסך כבוי או הלשונית ברקע
   useEffect(() => {
@@ -87,7 +120,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
   };
 
   const requestClose = () => {
-    if (phase === "summary" || doneSets === 0 || window.confirm("לצאת מהאימון בלי לשמור? הסטים שתועדו עד עכשיו יאבדו.")) onClose();
+    onClose(); // הסטים נשמרים בטיוטה, ואפשר להמשיך מאוחר יותר
   };
 
   const toggleLarge = () =>
@@ -169,6 +202,14 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
               <span className="figure-bar" />
             </div>
           </div>
+          {resumed && (
+            <div className="resume-note" role="status">
+              <span>המשכנו מאימון שלא הסתיים ({doneSets} סטים כבר תועדו).</span>
+              <button className="btn btn-ghost" onClick={restart}>
+                התחלה מחדש
+              </button>
+            </div>
+          )}
           <p className="eyebrow">
             תרגיל {exIndex + 1} מתוך {exercises.length} · {allMuscles.find((m) => m.id === ex.muscle)?.name ?? ex.muscle}
           </p>
@@ -310,6 +351,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
                 rpe,
                 Math.round((Date.now() - startedAt.current) / 1000),
               );
+              clearDraft();
               setSummaryNotes(notes);
               setPhase("summary");
               onComplete();

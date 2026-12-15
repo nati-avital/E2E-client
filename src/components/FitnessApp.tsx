@@ -1,3 +1,4 @@
+import Runner from "./Runner";
 import { useState } from "react";
 import type { ProgramWorkout } from "../data";
 import { isOnboarded, nextWorkout, prepareWorkout, trainedToday, useStore } from "../store";
@@ -32,10 +33,13 @@ export default function FitnessApp() {
   return (
     <div className={`app theme-${design.id}`} dir="rtl" lang="he">
       {!isOnboarded(store) ? (
-        sync.status === "loading" || sync.status === "syncing" ? (
-          <div className="splash" role="status" aria-label="טוען" />
-        ) : !store.welcomed && !sync.email ? (
+        // מסך הפתיחה הוא הראשון שרואים. רק מי שכבר מחוברת וטוענת נתונים רואה טעינה
+        !store.welcomed && !sync.email && sync.status !== "syncing" ? (
           <Welcome />
+        ) : sync.status === "loading" || sync.status === "syncing" ? (
+          <div className="splash" role="status" aria-label="טוען">
+            <Runner hero />
+          </div>
         ) : (
           <Onboarding />
         )

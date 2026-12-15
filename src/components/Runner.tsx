@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-/** רץ מונפש לרקע מסך הבית: דמות שרצה במקום, וקו קרקע וקווי מהירות שזזים. מושבת בהפחתת תנועה. */
+/** רץ מונפש (hero: גדול ומרכזי במסך הפתיחה, אחרת רקע קטן למסך הבית): דמות שרצה במקום, וקו קרקע וקווי מהירות שזזים. מושבת בהפחתת תנועה. */
 const pivot = (x: number, y: number): CSSProperties => ({ transformOrigin: `${x}px ${y}px`, transformBox: "view-box" });
 
 function Leg({ phase }: { phase: "a" | "b" }) {
@@ -26,9 +26,9 @@ function Arm({ phase }: { phase: "a" | "b" }) {
   );
 }
 
-export default function Runner() {
+export default function Runner({ hero = false }: { hero?: boolean }) {
   return (
-    <div className="runner-backdrop" aria-hidden>
+    <div className={`runner-backdrop${hero ? " runner-hero" : ""}`} aria-hidden>
       <svg viewBox="0 0 160 120" width="100%" height="100%">
         <g className="rn-streaks">
           <line x1="130" y1="36" x2="158" y2="36" />

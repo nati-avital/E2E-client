@@ -1501,6 +1501,8 @@
 .splash {
   position: absolute;
   inset: 0;
+  display: grid;
+  place-items: center;
   background: var(--bg);
 }
 .welcome {
@@ -1918,4 +1920,95 @@
 .history-meta {
   text-align: end;
   font-variant-numeric: tabular-nums;
+}
+
+.resume-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md, 14px);
+  background: var(--surface-2, rgba(255, 255, 255, 0.06));
+  font-size: 14px;
+}
+
+/* ----- מסך פתיחה: רץ גדול במרכז ----- */
+.welcome-hero {
+  position: relative;
+  height: 240px;
+  margin: 0 -8px;
+  display: grid;
+  place-items: center;
+}
+.welcome-hero .runner-backdrop.runner-hero,
+.splash .runner-backdrop.runner-hero {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: min(86%, 340px);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  opacity: 1;
+  z-index: 1;
+}
+.runner-hero line,
+.runner-hero circle {
+  stroke-width: 3.6;
+  filter: drop-shadow(0 0 6px rgba(198, 255, 61, 0.55));
+}
+.runner-hero .rn-head {
+  fill: var(--accent);
+}
+.runner-hero .rn-ground {
+  opacity: 0.9;
+  filter: none;
+}
+.runner-hero .rn-streaks line {
+  filter: none;
+}
+.hero-glow {
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(198, 255, 61, 0.28), rgba(198, 255, 61, 0) 68%);
+  animation: hero-breathe 3.2s ease-in-out infinite;
+}
+.hero-ring {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 2px solid rgba(198, 255, 61, 0.35);
+  animation: hero-ripple 3.2s ease-out infinite;
+}
+.hero-ring-2 {
+  animation-delay: -1.6s;
+}
+.welcome-brand {
+  background: linear-gradient(100deg, var(--accent), #6cf0c2 60%, var(--accent));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brand-shine 4s linear infinite;
+}
+@keyframes hero-breathe {
+  0%, 100% { transform: scale(0.92); opacity: 0.75; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+@keyframes hero-ripple {
+  from { transform: scale(0.7); opacity: 0.7; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+@keyframes brand-shine {
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-glow,
+  .hero-ring,
+  .welcome-brand {
+    animation: none;
+  }
 }
