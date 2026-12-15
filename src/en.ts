@@ -286,6 +286,8 @@ export const en: Record<string, string> = {
   "שעות": "hours",
   "דופק מנוחה: {last} (הראשון: {first})": "Resting heart rate: {last} (first: {first})",
   "היסטוריית אימונים": "Workout history",
+  "מחיקת האימון": "Delete workout",
+  "למחוק את האימון הזה מההיסטוריה? אי אפשר לשחזר.": "Delete this workout from your history? This can't be undone.",
   "אימונים שהושלמו יופיעו כאן.": "Completed workouts will show up here.",
   "{n} דק׳": "{n} min",
   "שיאים יופיעו כאן אחרי האימון הראשון.": "Records will show up here after your first workout.",

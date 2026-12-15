@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { addBodyWeight, personalRecords, useStore, weeklyVolume as calcVolume, workoutCount } from "../store";
+import { addBodyWeight, deleteWorkout, personalRecords, useStore, weeklyVolume as calcVolume, workoutCount } from "../store";
 import { BarChart, Sparkline } from "../components/Charts";
-import { TrophyIcon } from "../components/Icons";
+import { TrophyIcon, XIcon } from "../components/Icons";
 import { t } from "../i18n";
 import { locale, workoutTitle } from "../labels";
 
@@ -125,6 +125,15 @@ export default function Progress() {
                 {t("{n} סטים", { n: w.sets.length })} · RPE {w.rpe}
                 {w.durationSec ? ` · ${t("{n} דק׳", { n: Math.max(1, Math.round(w.durationSec / 60)) })}` : ""}
               </span>
+              <button
+                className="icon-btn history-delete"
+                aria-label={t("מחיקת האימון")}
+                onClick={() => {
+                  if (window.confirm(t("למחוק את האימון הזה מההיסטוריה? אי אפשר לשחזר."))) deleteWorkout(w.id);
+                }}
+              >
+                <XIcon size={16} />
+              </button>
             </li>
           ))}
         </ul>

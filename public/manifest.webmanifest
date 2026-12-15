@@ -1,5 +1,5 @@
 {
-  "name": "E2E – אפליקציית כושר",
+  "name": "E2E – Fitness",
   "short_name": "E2E",
   "lang": "he",
   "dir": "rtl",
@@ -30,7 +30,7 @@
       "type": "image/svg+xml"
     }
   ],
-  "description": "מאמן כושר אישי: תוכנית שמתעדכנת אחרי כל אימון",
+  "description": "Personal fitness coach · מאמן כושר אישי",
   "scope": "/",
   "orientation": "portrait"
 }

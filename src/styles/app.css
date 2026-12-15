@@ -2141,3 +2141,10 @@
 .app[dir="ltr"] .link-row svg {
   transform: scaleX(-1);
 }
+
+.history-delete {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  opacity: 0.7;
+}

@@ -58,13 +58,13 @@ function keyLines(original: string): Set<number> {
   return out;
 }
 
-const T_CALL = /\bt\(\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)/g;
+const T_CALL = /\b(?:t|note)\(\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)/g;
 const unquote = (lit: string): string => {
   const body = lit.slice(1, -1);
   return body.replace(/\\(["'`\\])/g, "$1").replace(/\\n/g, "\n");
 };
 const G_CALL = /\bg\(\s*("(?:[^"\\]|\\.)*")\s*,\s*("(?:[^"\\]|\\.)*")(?:\s*,\s*("(?:[^"\\]|\\.)*"))?\s*\)/g;
-const UNIT_LITERALS = /"(?:ק״ג|גוף|שניות)"/g;
+const UNIT_LITERALS = /"(?:ק״ג|גוף|שניות|חזרות)"/g;
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
 
 describe("תרגום לאנגלית", () => {

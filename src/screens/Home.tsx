@@ -16,6 +16,7 @@ import {
   plannedWeight,
   prepareWorkout,
   relativeDate,
+  renderNote,
   totals,
   useStore,
   weekStats,
@@ -316,9 +317,9 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
         <section {...reveal()} className="card reveal">
           <p className="eyebrow">{t("מה השתנה אחרי האימון האחרון")}</p>
           <ul className="notes-list">
-            {store.notes.slice(0, 5).map((n) => (
-              <li key={n} className="small">
-                {n}
+            {store.notes.slice(0, 5).map((n, i) => (
+              <li key={i} className="small">
+                {renderNote(n)}
               </li>
             ))}
           </ul>

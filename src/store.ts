@@ -51,6 +51,10 @@ export interface BodyWeightEntry {
   kg: number;
 }
 
+/** הערת התאמה: טקסט עברי (מפתח תרגום) עם פרמטרים. מחרוזת פשוטה = הערה ישנה שנשמרה כטקסט */
+export type NoteParam = string | number | { kg: number };
+export type Note = string | { k: string; p?: Record<string, NoteParam> };
+
 export interface State {
   workouts: WorkoutLog[];
   bodyWeights: BodyWeightEntry[];
@@ -69,8 +73,10 @@ export interface State {
   deloadLeft: number;
   /** כמה אימונים עברו מאז הורדת העומס האחרונה */
   sinceDeload: number;
-  /** ההתאמות (עם הסבר) שנעשו אחרי האימון האחרון */
-  notes: string[];
+  /** ההתאמות (עם הסבר) שנעשו אחרי האימון האחרון. נשמרות כמפתח ופרמטרים, כדי להיות מוצגות בשפה הנוכחית */
+  notes: Note[];
+  /** מזהי אימונים שנמחקו: כדי שהסנכרון לא יחזיר אותם ממכשיר אחר */
+  deletedIds: string[];
   /** עברה את מסך הפתיחה (בלי להתחבר) */
   welcomed: boolean;
   /** בדיקות בוקר שהוזנו ידנית (שינה, דופק מנוחה, HRV, אנרגיה) */
@@ -111,6 +117,7 @@ const empty: State = {
   deloadLeft: 0,
   sinceDeload: 0,
   notes: [],
+  deletedIds: [],
   welcomed: false,
   checkins: [],
   lightDay: "",
@@ -119,6 +126,11 @@ const empty: State = {
 const asRecord = (v: unknown): Record<string, number> =>
   v && typeof v === "object" ? (v as Record<string, number>) : {};
 const asStrings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+
+const asNotes = (v: unknown): Note[] =>
+  Array.isArray(v)
+    ? v.filter((x): x is Note => typeof x === "string" || (!!x && typeof x === "object" && typeof (x as { k?: unknown }).k === "string"))
+    : [];
 
 function load(): State {
   try {
@@ -136,7 +148,8 @@ function load(): State {
       swaps: (parsed.swaps && typeof parsed.swaps === "object" ? parsed.swaps : {}) as Record<string, string>,
       deloadLeft: typeof parsed.deloadLeft === "number" ? parsed.deloadLeft : 0,
       sinceDeload: typeof parsed.sinceDeload === "number" ? parsed.sinceDeload : 0,
-      notes: asStrings(parsed.notes),
+      notes: asNotes(parsed.notes),
+      deletedIds: asStrings(parsed.deletedIds),
       welcomed: parsed.welcomed === true,
       checkins: Array.isArray(parsed.checkins) ? parsed.checkins.filter((c): c is CheckIn => !!c && typeof c.date === "string") : [],
       lightDay: typeof parsed.lightDay === "string" ? parsed.lightDay : "",
@@ -179,11 +192,13 @@ export const getState = (): State => state;
 
 /** מיזוג מצב מהענן: איחוד אימונים ושקילות לפי מזהה/תאריך, בלי למחוק נתונים מקומיים */
 export function mergeRemote(remote: Partial<State>): void {
-  const rw = Array.isArray(remote.workouts) ? remote.workouts : [];
+  const deletedIds = [...new Set([...state.deletedIds, ...asStrings(remote.deletedIds)])];
+  const gone = new Set(deletedIds);
+  const rw = (Array.isArray(remote.workouts) ? remote.workouts : []).filter((w) => !gone.has(w.id));
   const rb = Array.isArray(remote.bodyWeights) ? remote.bodyWeights : [];
   const ids = new Set(state.workouts.map((w) => w.id));
   const dates = new Set(state.bodyWeights.map((b) => b.date));
-  const workouts = [...state.workouts, ...rw.filter((w) => !ids.has(w.id))].sort((a, b) => a.date.localeCompare(b.date));
+  const workouts = [...state.workouts.filter((w) => !gone.has(w.id)), ...rw.filter((w) => !ids.has(w.id))].sort((a, b) => a.date.localeCompare(b.date));
   const bodyWeights = [...state.bodyWeights, ...rb.filter((b) => !dates.has(b.date))].sort((a, b) =>
     a.date.localeCompare(b.date),
   );
@@ -195,6 +210,7 @@ export function mergeRemote(remote: Partial<State>): void {
   const remoteWins = rw.length >= state.workouts.length && remote.planWeights;
   const planWeights = remoteWins ? { ...state.planWeights, ...remote.planWeights } : state.planWeights;
   if (
+    deletedIds.length === state.deletedIds.length &&
     workouts.length === state.workouts.length &&
     bodyWeights.length === state.bodyWeights.length &&
     checkins.length === state.checkins.length &&
@@ -206,6 +222,7 @@ export function mergeRemote(remote: Partial<State>): void {
   commit({
     ...state,
     workouts,
+    deletedIds,
     bodyWeights,
     checkins,
     planWeights,
@@ -281,10 +298,21 @@ export function prepareWorkout(w: ProgramWorkout, s: State = state): ProgramWork
 interface Adaptation {
   weights: Record<string, number>;
   reps: Record<string, number>;
-  notes: string[];
+  notes: Note[];
 }
 
 const kg = (n: number) => t("{n} ק״ג", { n: +n.toFixed(1) });
+const note = (k: string, p?: Record<string, NoteParam>): Note => (p ? { k, p } : { k });
+
+/** מציג הערת התאמה בשפה הנוכחית: מחרוזות בפרמטרים מתורגמות (שמות תרגילים, יחידות), ו-{kg} מעוצב כמשקל */
+export function renderNote(n: Note): string {
+  if (typeof n === "string") return n;
+  const params: Record<string, string | number> = {};
+  for (const [key, v] of Object.entries(n.p ?? {})) {
+    params[key] = typeof v === "object" ? kg(v.kg) : typeof v === "string" ? t(v) : v;
+  }
+  return t(n.k, params);
+}
 
 /** ההתאמה אחרי אימון: התקדמות כפולה (קודם חזרות, אחר כך משקל) לפי הביצוע ודירוג המאמץ, עם משפט הסבר לכל שינוי */
 function adapt(workout: ProgramWorkout, sets: SetLog[], rpe: number): Adaptation {
@@ -298,14 +326,14 @@ function adapt(workout: ProgramWorkout, sets: SetLog[], rpe: number): Adaptation
       if (top <= 0) continue;
       if (!complete) {
         out.weights[ex.id] = top;
-        out.notes.push(t("{name}: נשאר {w}, כי לא הגעת לכל החזרות בכל הסטים.", { name: t(ex.name), w: kg(top) }));
+        out.notes.push(note("{name}: נשאר {w}, כי לא הגעת לכל החזרות בכל הסטים.", { name: ex.name, w: { kg: top } }));
       } else if (rpe >= 9) {
         out.weights[ex.id] = top;
-        out.notes.push(t("{name}: נשאר {w}, כי המאמץ היה גבוה (RPE {rpe}).", { name: t(ex.name), w: kg(top), rpe }));
+        out.notes.push(note("{name}: נשאר {w}, כי המאמץ היה גבוה (RPE {rpe}).", { name: ex.name, w: { kg: top }, rpe }));
       } else {
         const inc = rpe <= 6 ? ex.step * 2 : ex.step;
         out.weights[ex.id] = +(top + inc).toFixed(1);
-        out.notes.push(t("{name}: +{inc} ({from} ← {to}), כי סיימת את כל החזרות ב-RPE {rpe}.", { name: t(ex.name), inc: kg(inc), from: kg(top), to: kg(top + inc), rpe }));
+        out.notes.push(note("{name}: +{inc} ({from} ← {to}), כי סיימת את כל החזרות ב-RPE {rpe}.", { name: ex.name, inc: { kg: inc }, from: { kg: top }, to: { kg: top + inc }, rpe }));
       }
     } else if (complete && rpe <= 8) {
       const base = findExercise(ex.id)?.reps ?? ex.reps;
@@ -313,7 +341,7 @@ function adapt(workout: ProgramWorkout, sets: SetLog[], rpe: number): Adaptation
       const next = Math.min(ex.reps + inc, Math.round(base * 1.5));
       if (next > ex.reps) {
         out.reps[ex.id] = next;
-        out.notes.push(t("{name}: {from} ← {to} {unit}, כי סיימת את כל הסטים ב-RPE {rpe}.", { name: t(ex.name), from: ex.reps, to: next, unit: ex.unit === "שניות" ? t("שניות") : t("חזרות"), rpe }));
+        out.notes.push(note("{name}: {from} ← {to} {unit}, כי סיימת את כל הסטים ב-RPE {rpe}.", { name: ex.name, from: ex.reps, to: next, unit: ex.unit === "שניות" ? "שניות" : "חזרות", rpe }));
       }
     }
   }
@@ -339,7 +367,7 @@ export function saveWorkout(workout: ProgramWorkout, sets: SetLog[], rpe: number
   const goal = goalOf(state);
   const planWeights = { ...state.planWeights };
   const planReps = { ...state.planReps };
-  let notes: string[] = [];
+  let notes: Note[] = [];
   let { deloadLeft, sinceDeload } = state;
 
   if (deloadLeft > 0) {
@@ -348,12 +376,12 @@ export function saveWorkout(workout: ProgramWorkout, sets: SetLog[], rpe: number
     sinceDeload = 0;
     notes.push(
       deloadLeft > 0
-        ? t("זה אימון הורדת עומס: משקלים קלים יותר כדי שהגוף יתאושש. נחזור להתקדמות בהמשך.")
-        : t("סיימת את שבוע הורדת העומס. האימון הבא חוזר למשקלים הרגילים."),
+        ? note("זה אימון הורדת עומס: משקלים קלים יותר כדי שהגוף יתאושש. נחזור להתקדמות בהמשך.")
+        : note("סיימת את שבוע הורדת העומס. האימון הבא חוזר למשקלים הרגילים."),
     );
   } else if (isLightToday(state)) {
     // אימון קל לפי בדיקת הבוקר: לא משנים את התוכנית, כדי שהמשקלים הקלים לא יורידו אותה
-    notes.push(t("זה היה אימון קל לפי בדיקת הבוקר, ולכן לא שינינו את המשקלים לאימון הבא."));
+    notes.push(note("זה היה אימון קל לפי בדיקת הבוקר, ולכן לא שינינו את המשקלים לאימון הבא."));
   } else {
     const a = adapt(workout, sets, rpe);
     Object.assign(planWeights, a.weights);
@@ -366,8 +394,8 @@ export function saveWorkout(workout: ProgramWorkout, sets: SetLog[], rpe: number
       deloadLeft = goal;
       notes.push(
         twoHard
-          ? t("שני אימונים ברצף ב-RPE 9 ומעלה, ולכן האימונים הבאים יהיו שבוע הורדת עומס.")
-          : t("עברו כמה שבועות של התקדמות, ולכן האימונים הבאים יהיו שבוע הורדת עומס."),
+          ? note("שני אימונים ברצף ב-RPE 9 ומעלה, ולכן האימונים הבאים יהיו שבוע הורדת עומס.")
+          : note("עברו כמה שבועות של התקדמות, ולכן האימונים הבאים יהיו שבוע הורדת עומס."),
       );
     }
   }
@@ -381,7 +409,13 @@ export function saveWorkout(workout: ProgramWorkout, sets: SetLog[], rpe: number
     sinceDeload,
     notes,
   });
-  return notes;
+  return notes.map(renderNote);
+}
+
+/** מוחק אימון מההיסטוריה. המזהה נשמר, כדי שהסנכרון לא יחזיר אותו ממכשיר אחר */
+export function deleteWorkout(id: string): void {
+  if (!state.workouts.some((w) => w.id === id)) return;
+  commit({ ...state, workouts: state.workouts.filter((w) => w.id !== id), deletedIds: [...new Set([...state.deletedIds, id])] });
 }
 
 export function setWelcomed(): void {
