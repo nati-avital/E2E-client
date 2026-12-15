@@ -13,7 +13,7 @@ body {
   margin: 0;
   background: var(--shell-bg);
   color: #fff;
-  font-family: "Heebo", system-ui, sans-serif;
+  font-family: "Rubik", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
 }

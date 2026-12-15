@@ -1,13 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ProgramWorkout } from "../data";
-import { plannedWeight, prepareWorkout, saveWorkout, swapExercise } from "../store";
+import { allMuscles, type ProgramWorkout } from "../data";
+import { getState, plannedWeight, prepareWorkout, saveWorkout, swapExercise } from "../store";
+import { haptic, useWakeLock } from "../hooks";
 import type { Exercise } from "../data";
 import { useG } from "../gender";
 import { CheckIcon, MinusIcon, PlusIcon, SkipIcon, SparkIcon, XIcon } from "../components/Icons";
 
 type Phase = "set" | "rest" | "rpe" | "summary";
 
-const REST_SECONDS = 45;
+/** זמן מנוחה בין סטים לפי המטרה: כוח צריך התאוששות ארוכה יותר */
+function restSeconds(): number {
+  const goal = getState().profile.goal;
+  return goal === "strength" ? 90 : goal === "muscle" ? 60 : 45;
+}
+
+const LARGE_KEY = "e2e:large-text";
 
 const rpeScale = [
   { value: 5, label: "קל" },
@@ -33,7 +40,9 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
   const [exIndex, setExIndex] = useState(0);
   const [setIndex, setSetIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("set");
-  const [rest, setRest] = useState(REST_SECONDS);
+  const [restEnd, setRestEnd] = useState(0);
+  const [rest, setRest] = useState(0);
+  const [large, setLarge] = useState(() => localStorage.getItem(LARGE_KEY) === "1");
   const [rpe, setRpe] = useState<number | null>(null);
   const [weights, setWeights] = useState(() => exercises.map((e) => plannedWeight(e.id, 0)));
   const [reps, setReps] = useState(() => exercises.map((e) => e.reps));
@@ -43,15 +52,49 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
   const totalSets = exercises.reduce((s, e) => s + e.sets, 0);
   const doneSets = log.length;
 
+  useWakeLock(phase !== "summary");
+
+  // הטיימר נמדד לפי שעת סיום ולא לפי ספירה, כדי שיהיה מדויק גם כשהמסך כבוי או הלשונית ברקע
   useEffect(() => {
     if (phase !== "rest") return;
-    if (rest <= 0) {
-      setPhase("set");
-      return;
-    }
-    const t = setTimeout(() => setRest((r) => r - 1), 1000);
-    return () => clearTimeout(t);
-  }, [phase, rest]);
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((restEnd - Date.now()) / 1000));
+      setRest(left);
+      if (left <= 0) {
+        haptic([200, 100, 200]);
+        setPhase("set");
+      }
+    };
+    tick();
+    const t = setInterval(tick, 250);
+    return () => clearInterval(t);
+  }, [phase, restEnd]);
+
+  const startRest = () => {
+    setRestEnd(Date.now() + restSeconds() * 1000);
+    setPhase("rest");
+  };
+
+  const undoLastSet = () => {
+    const last = log[log.length - 1];
+    if (!last) return;
+    setLog((l) => l.slice(0, -1));
+    setExIndex(last.ex);
+    setSetIndex(log.slice(0, -1).filter((s) => s.ex === last.ex).length);
+    setWeights((w) => w.map((v, i) => (i === last.ex ? last.weight : v)));
+    setReps((r) => r.map((v, i) => (i === last.ex ? last.reps : v)));
+    setPhase("set");
+  };
+
+  const requestClose = () => {
+    if (phase === "summary" || doneSets === 0 || window.confirm("לצאת מהאימון בלי לשמור? הסטים שתועדו עד עכשיו יאבדו.")) onClose();
+  };
+
+  const toggleLarge = () =>
+    setLarge((v) => {
+      localStorage.setItem(LARGE_KEY, v ? "0" : "1");
+      return !v;
+    });
 
   const completeSet = () => {
     setLog((l) => [...l, { ex: exIndex, weight: weights[exIndex], reps: reps[exIndex] }]);
@@ -67,8 +110,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
     } else {
       setSetIndex((s) => s + 1);
     }
-    setRest(REST_SECONDS);
-    setPhase("rest");
+    startRest();
   };
 
   const skipExercise = () => {
@@ -94,9 +136,9 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
   const progress = Math.round((doneSets / totalSets) * 100);
 
   return (
-    <div className="workout" role="dialog" aria-label="נגן אימון">
+    <div className={`workout${large ? " workout--large" : ""}`} role="dialog" aria-label="נגן אימון">
       <header className="workout-top">
-        <button className="icon-btn" onClick={onClose} aria-label="סגירת האימון">
+        <button className="icon-btn" onClick={requestClose} aria-label="סגירת האימון">
           <XIcon size={20} />
         </button>
         <div className="workout-top-title">
@@ -105,6 +147,14 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
             <div className="progress-fill" style={{ width: `${progress}%` }} />
           </div>
         </div>
+        <button
+          className={`icon-btn text-size-btn ${large ? "is-on" : ""}`}
+          onClick={toggleLarge}
+          aria-pressed={large}
+          aria-label="טקסט גדול באימון"
+        >
+          A+
+        </button>
         <span className="small muted workout-count">
           {doneSets}/{totalSets}
         </span>
@@ -118,10 +168,9 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
               <span className="figure-body" />
               <span className="figure-bar" />
             </div>
-            <span className="media-badge">וידאו הדגמה</span>
           </div>
           <p className="eyebrow">
-            תרגיל {exIndex + 1} מתוך {exercises.length} · {ex.muscle}
+            תרגיל {exIndex + 1} מתוך {exercises.length} · {allMuscles.find((m) => m.id === ex.muscle)?.name ?? ex.muscle}
           </p>
           <h2 className="exercise-name">{ex.name}</h2>
           <p className="set-label">
@@ -203,6 +252,11 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
             <button className="btn btn-ghost" onClick={skipExercise}>
               <SkipIcon size={16} className="flip" /> דלג על התרגיל
             </button>
+            {log.length > 0 && (
+              <button className="btn btn-ghost" onClick={undoLastSet}>
+                ביטול הסט האחרון
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -217,7 +271,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
             הבא: {ex.name} · סט {setIndex + 1} מתוך {ex.sets}
           </p>
           <div className="rest-actions">
-            <button className="btn btn-secondary" onClick={() => setRest((r) => r + 15)}>
+            <button className="btn btn-secondary" onClick={() => setRestEnd((t) => t + 15000)}>
               +15 שניות
             </button>
             <button className="btn btn-primary" onClick={() => setPhase("set")}>
@@ -237,6 +291,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
               <button
                 key={r.value}
                 className={`rpe-option ${rpe === r.value ? "is-selected" : ""}`}
+                aria-pressed={rpe === r.value}
                 onClick={() => setRpe(r.value)}
               >
                 <strong>{r.value}</strong>
@@ -299,7 +354,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
               </ul>
             )}
           </section>
-          <p className="muted small">האימון נשמר במכשיר הזה.</p>
+          <p className="muted small">האימון נשמר במכשיר הזה, ומסתנכרן לענן אם התחברת.</p>
           <button className="btn btn-primary btn-block btn-lg" onClick={onClose}>
             חזרה למסך הבית
           </button>

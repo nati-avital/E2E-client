@@ -2,7 +2,7 @@ import { useState } from "react";
 import { allMuscles } from "../data";
 import { ADDRESS_OPTIONS, useG } from "../gender";
 import { exportJson, getProgram, resetAll, setAddress, setName, useStore } from "../store";
-import { signInWithEmail, signInWithGoogle, signOut, syncEnabled, useSync } from "../sync";
+import { deleteCloudData, signInWithEmail, signInWithGoogle, signOut, syncEnabled, useSync } from "../sync";
 import { ChevronIcon } from "../components/Icons";
 
 function SyncCard() {
@@ -65,6 +65,7 @@ function SyncCard() {
 
 export default function Profile({ onEditPlan, onEditQuiz }: { onEditPlan: () => void; onEditQuiz: () => void }) {
   const store = useStore();
+  const sync = useSync();
   const program = getProgram(store);
   const g = useG();
   const [name, setNameInput] = useState(store.profile.name);
@@ -183,11 +184,24 @@ export default function Profile({ onEditPlan, onEditQuiz }: { onEditPlan: () => 
           </button>
           <button
             className="link-row danger"
-            onClick={() => {
-              if (window.confirm("למחוק את כל האימונים והמשקלים השמורים במכשיר?")) resetAll();
+            onClick={async () => {
+              const cloud = Boolean(sync.email);
+              const text = cloud
+                ? "למחוק את כל האימונים והמשקלים, גם מהענן וגם מהמכשיר הזה? אי אפשר לשחזר."
+                : "למחוק את כל האימונים והמשקלים השמורים במכשיר?";
+              if (!window.confirm(text)) return;
+              if (cloud) {
+                // קודם הענן: אחרת הסנכרון היה מחזיר את הנתונים למכשיר
+                const err = await deleteCloudData();
+                if (err) {
+                  window.alert("המחיקה מהענן נכשלה, ולכן לא נמחק כלום: " + err);
+                  return;
+                }
+              }
+              resetAll();
             }}
           >
-            מחיקת הנתונים השמורים <ChevronIcon size={16} />
+            {sync.email ? "מחיקת הנתונים (ענן + מכשיר)" : "מחיקת הנתונים השמורים"} <ChevronIcon size={16} />
           </button>
         </div>
       </section>

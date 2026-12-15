@@ -8,6 +8,7 @@ export default function Progress() {
   const [input, setInput] = useState("");
   const weeklyVolume = calcVolume(store);
   const records = personalRecords(store);
+  const recent = [...store.workouts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
   const bodyWeight = store.bodyWeights.map((b) => b.kg);
   const last = weeklyVolume[weeklyVolume.length - 1].value;
   const firstActive = weeklyVolume.find((w) => w.value > 0)?.value ?? 0;
@@ -25,10 +26,7 @@ export default function Progress() {
     <div className="screen-inner">
       <header className="screen-header">
         <h1 className="screen-title">התקדמות</h1>
-        <div className="segmented" role="tablist" aria-label="טווח זמן">
-          <button className="is-active">8 שבועות</button>
-          <button>שנה</button>
-        </div>
+        <span className="muted small">8 השבועות האחרונים</span>
       </header>
 
       <section className="card">
@@ -65,7 +63,7 @@ export default function Progress() {
           </div>
           {wDelta !== null && (
             <span className="delta">
-              <bdi dir="ltr">{wDelta}</bdi> ק״ג מאז השקילה הראשונה
+              {Number(wDelta) === 0 ? "ללא שינוי" : `${Number(wDelta) < 0 ? "ירידה" : "עלייה"} של ${Math.abs(Number(wDelta))} ק״ג`} מאז השקילה הראשונה
             </span>
           )}
         </div>
@@ -89,6 +87,25 @@ export default function Progress() {
             הוספה
           </button>
         </form>
+      </section>
+
+      <section className="card">
+        <p className="eyebrow">היסטוריית אימונים</p>
+        {recent.length === 0 && <p className="muted small">אימונים שהושלמו יופיעו כאן.</p>}
+        <ul className="history">
+          {recent.map((w) => (
+            <li key={w.id}>
+              <span className="history-main">
+                <strong>{w.title}</strong>
+                <span className="muted small">{new Date(w.date).toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" })}</span>
+              </span>
+              <span className="history-meta small">
+                {w.sets.length} סטים · RPE {w.rpe}
+                {w.durationSec ? ` · ${Math.max(1, Math.round(w.durationSec / 60))} דק׳` : ""}
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="card">

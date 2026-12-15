@@ -116,3 +116,11 @@ export async function signOut() {
   if (!syncEnabled) return;
   await (await client()).auth.signOut();
 }
+
+/** מוחק את הנתונים של המשתמש המחובר מהענן (המכשיר הזה לא נוגע בזה). מחזיר הודעת שגיאה או null */
+export async function deleteCloudData(): Promise<string | null> {
+  if (!syncEnabled || !userId) return null;
+  const sb = await client();
+  const { error } = await sb.from("user_state").delete().eq("user_id", userId);
+  return error ? error.message : null;
+}
