@@ -269,10 +269,12 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
               {swapMsg}
             </p>
           )}
-          <div className="workout-actions">
+          <div className="cta-bar">
             <button className="btn btn-primary btn-block btn-lg" onClick={completeSet}>
               <CheckIcon size={20} /> סיימתי את הסט
             </button>
+          </div>
+          <div className="workout-actions">
             <button
               className="btn btn-ghost"
               onClick={() => {

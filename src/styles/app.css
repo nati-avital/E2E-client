@@ -177,8 +177,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: var(--icon-border, 0);
   border-radius: var(--icon-radius, 50%);
   background: var(--surface-2);
@@ -619,8 +619,8 @@
 }
 
 .stepper-row .icon-btn {
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
 }
 
 .stepper-value {
@@ -651,7 +651,16 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  margin-top: 4px;
+}
+/* כפתור "סיימתי את הסט" נשאר בתחתית המסך בזמן גלילה, גם במסך נמוך או בהגדלת טקסט */
+.cta-bar {
+  position: sticky;
+  bottom: -26px;
+  z-index: 2;
   margin-top: auto;
+  padding: 10px 0 calc(8px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to bottom, transparent, var(--bg) 24%);
 }
 
 .rest {
@@ -797,7 +806,9 @@
 }
 
 .segmented button {
-  padding: 5px 11px;
+  min-height: 40px;
+  min-width: 44px;
+  padding: 5px 12px;
   border: 0;
   border-radius: var(--chip-radius, 999px);
   background: none;
@@ -838,7 +849,10 @@
   background: var(--surface-2);
   font-size: 11.5px;
   font-weight: 700;
-  white-space: nowrap;
+  /* בטלפון צר הטקסט יורד שורה במקום לחרוג מהכרטיס */
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .delta.up {
@@ -2010,5 +2024,74 @@
   .hero-ring,
   .welcome-brand {
     animation: none;
+  }
+}
+
+/* ----- נייד: מסכים צרים, נמוכים (אופקי) וחריץ מצלמה ----- */
+.app-frame {
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+.link-btn {
+  min-height: 40px;
+}
+.consent {
+  min-height: 44px;
+}
+@media (max-width: 340px) {
+  .screen-title,
+  .welcome-title {
+    font-size: 26px;
+  }
+  .stepper-value {
+    font-size: 34px;
+  }
+  .rest-timer {
+    font-size: 72px;
+  }
+}
+@media (max-height: 700px) {
+  .exercise-media {
+    display: none;
+  }
+}
+@media (max-height: 520px) {
+  .welcome-hero {
+    height: 130px;
+  }
+  .workout-body {
+    gap: 8px;
+    padding-top: 4px;
+  }
+  .exercise-name {
+    font-size: 24px;
+  }
+  .rest-timer {
+    font-size: 64px;
+  }
+  .welcome {
+    padding-top: 16px;
+  }
+  .rpe-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-height: 520px) and (min-width: 600px) {
+  /* טלפון במצב אופקי: הרץ והטקסט בצד אחד, הכפתורים בצד השני */
+  .welcome-title {
+    font-size: 26px;
+  }
+  .welcome {
+    flex-direction: row;
+    align-items: center;
+    gap: 32px;
+    padding-top: 12px;
+  }
+  .welcome-top,
+  .welcome-actions {
+    flex: 1;
+    min-width: 0;
+  }
+  .welcome-points {
+    display: none;
   }
 }
