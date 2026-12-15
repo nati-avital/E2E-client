@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { BALANCED_MUSCLES, DAY_OPTIONS, allMuscles, buildProgram, type Equip, type Goal, type Level, type Limit } from "../data";
+import { BALANCED_MUSCLES, allMuscles, buildProgram, type Equip, type Goal, type Level, type Limit } from "../data";
 import BodyMap from "../components/BodyMap";
 import { CheckIcon, XIcon } from "../components/Icons";
 import { ADDRESS_OPTIONS, pick } from "../gender";
@@ -7,6 +7,7 @@ import { getLang } from "../i18n";
 import { programName } from "../labels";
 import { addBodyWeight, planOptions, setupPlan, useStore, type Profile } from "../store";
 import { t } from "../i18n";
+import TimeStep from "../components/TimeStep";
 
 interface Props {
   /** כשמעדכנים שאלון קיים אפשר לסגור */
@@ -28,7 +29,6 @@ const limitOptions: { id: Limit; title: string }[] = [
   { id: "back", title: "גב" }, // i18n-key
   { id: "shoulders", title: "כתפיים" }, // i18n-key
 ];
-const MINUTES = [20, 30, 45, 60];
 
 const parseNum = (v: string): number => parseFloat(v.replace(",", "."));
 const heightOk = (v: string) => v.trim() === "" || (parseNum(v) >= 100 && parseNum(v) <= 250);
@@ -146,22 +146,7 @@ export default function Onboarding({ onClose }: Props) {
 
         {step === 3 && (
           <Step title={t("כמה זמן יש לך?")} hint={t("אפשר לשנות בכל רגע. אם אין זמן, האימון יכלול פחות תרגילים.")}>
-            <p className="eyebrow">{t("דקות לאימון")}</p>
-            <div className="chips">
-              {MINUTES.map((m) => (
-                <button key={m} className={`muscle-chip ${p.minutes === m ? "is-on" : ""}`} aria-pressed={p.minutes === m} onClick={() => setP({ ...p, minutes: m })}>
-                  {m}
-                </button>
-              ))}
-            </div>
-            <p className="eyebrow">{t("ימי אימון בשבוע")}</p>
-            <div className="segmented" role="radiogroup" aria-label={t("ימי אימון בשבוע")}>
-              {DAY_OPTIONS.map((d) => (
-                <button key={d} className={d === days ? "is-active" : ""} aria-pressed={d === days} onClick={() => setDays(d)}>
-                  {d}
-                </button>
-              ))}
-            </div>
+            <TimeStep minutes={p.minutes} days={days} onMinutes={(m) => setP({ ...p, minutes: m })} onDays={setDays} />
           </Step>
         )}
 

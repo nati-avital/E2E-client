@@ -2148,3 +2148,176 @@
   height: 40px;
   opacity: 0.7;
 }
+
+/* ----- שלב הזמן בשאלון ----- */
+.time-step {
+  display: grid;
+  gap: 14px;
+}
+.time-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 20px);
+  background: var(--surface-2);
+}
+.time-hero {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+.time-number,
+.days-number {
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.time-unit {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.time-mood {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.pop {
+  animation: time-pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes time-pop {
+  from {
+    transform: scale(0.8);
+    opacity: 0.4;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.range {
+  --fill: 0%;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.range::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--border) var(--fill));
+}
+.range::-moz-range-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--border);
+}
+.range::-moz-range-progress {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 32px;
+  height: 32px;
+  margin-top: -11px;
+  border-radius: 50%;
+  border: 4px solid var(--accent-ink);
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+.range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 4px solid var(--accent-ink);
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.range-ticks {
+  display: flex;
+  justify-content: space-between;
+}
+.range-ticks button {
+  min-width: 48px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 15px;
+}
+.range-ticks button.is-on {
+  color: var(--accent);
+}
+.days-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+.days-stepper .icon-btn {
+  width: 52px;
+  height: 52px;
+  font-size: 28px;
+  line-height: 1;
+}
+.days-stepper .icon-btn:disabled {
+  opacity: 0.3;
+}
+.days-number {
+  min-width: 56px;
+  text-align: center;
+}
+.week-pills {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.week-pills span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  max-width: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 0.3s, color 0.3s, border-color 0.3s, transform 0.3s;
+}
+.week-pills span.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  transform: scale(1.08);
+  transition-delay: calc(var(--i) * 25ms);
+}
+.time-summary {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.time-summary strong {
+  color: var(--text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: none;
+  }
+  .week-pills span {
+    transition: none;
+  }
+}

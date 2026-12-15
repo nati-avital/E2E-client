@@ -201,6 +201,9 @@ export const findExercise = (id: string) => library.find((e) => e.id === id);
 
 export const DAY_OPTIONS = [2, 3, 4, 5] as const;
 
+/** כמה תרגילים נכנסים לאימון לפי הזמן הזמין */
+export const maxExercises = (minutes: number): number => Math.max(3, Math.min(8, Math.floor(minutes / 7)));
+
 /** ימי האימון בשבוע (0 = ראשון) לפי מספר הימים שנבחר */
 export const TRAIN_DAYS: Record<number, number[]> = {
   2: [0, 3],
@@ -283,7 +286,7 @@ export function buildProgram(muscleIds: string[], daysWanted: number, o: PlanOpt
   }
   if (firsts.length === 0) return { ...empty, uncovered };
 
-  const maxEx = Math.max(3, Math.min(8, Math.floor(o.minutes / 7)));
+  const maxEx = maxExercises(o.minutes);
   let days = Math.min(Math.max(daysWanted, 1), 5);
   const cap = days * maxEx;
   const trimmed = firsts.slice(cap).map((e) => allMuscles.find((m) => m.id === e.muscle)!.name);
