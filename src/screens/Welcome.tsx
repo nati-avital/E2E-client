@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import LanguageSwitch from "../components/LanguageSwitch";
+import { ThemeDots } from "../components/ThemePicker";
 import Runner from "../components/Runner";
 import { setWelcomed } from "../store";
 import { signInWithEmail, signInWithGoogle, syncEnabled } from "../sync";
@@ -31,6 +32,7 @@ export default function Welcome() {
     <div className="welcome" role="main">
       <div className="welcome-top">
         <LanguageSwitch />
+        <ThemeDots />
         <div className="welcome-hero" aria-hidden>
           <span className="hero-glow" />
           <span className="hero-ring" />

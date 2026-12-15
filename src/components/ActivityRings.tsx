@@ -32,7 +32,7 @@ export default function ActivityRings({ rings, size = 150 }: { rings: RingSpec[]
               strokeLinecap="round"
               strokeDasharray={c}
               strokeDashoffset={ready ? c * (1 - pct) : c}
-              style={{ filter: `drop-shadow(0 0 6px ${r.color}66)`, transitionDelay: `${i * 150}ms` }}
+              style={{ filter: `drop-shadow(0 0 6px color-mix(in srgb, ${r.color} 40%, transparent))`, transitionDelay: `${i * 150}ms` }}
             />
           </g>
         );

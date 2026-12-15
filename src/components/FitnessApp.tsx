@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ProgramWorkout } from "../data";
 import { isOnboarded, nextWorkout, prepareWorkout, trainedToday, useStore } from "../store";
-import { design } from "../themes";
+import { useTheme } from "../themes";
 import Home from "../screens/Home";
 import Workout from "../screens/Workout";
 import Progress from "../screens/Progress";
@@ -26,13 +26,14 @@ export default function FitnessApp() {
   const [activeWorkout, setActiveWorkout] = useState<ProgramWorkout | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const theme = useTheme();
   useLang(); // מרענן את כל המסכים כשהשפה משתנה
   const store = useStore();
   const sync = useSync();
   const completedToday = trainedToday(store);
 
   return (
-    <div className={`app theme-${design.id}`} dir={isRtl() ? "rtl" : "ltr"} lang={isRtl() ? "he" : "en"}>
+    <div className={`app theme-${theme.id}`} dir={isRtl() ? "rtl" : "ltr"} lang={isRtl() ? "he" : "en"}>
       {!isOnboarded(store) ? (
         // מסך הפתיחה הוא הראשון שרואים. רק מי שכבר מחוברת וטוענת נתונים רואה טעינה
         !store.welcomed && !sync.email && sync.status !== "syncing" ? (

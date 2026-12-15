@@ -31,7 +31,7 @@ interface Props {
   onEditPlan: () => void;
 }
 
-const COLORS = { workouts: "#c6ff3d", sets: "#38bdf8", volume: "#ff7a59" };
+const COLORS = { workouts: "var(--accent)", sets: "var(--c2)", volume: "var(--c3)" };
 const DAY_LABELS = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"]; // i18n-key
 
 function fmtDuration(sec: number): string {
