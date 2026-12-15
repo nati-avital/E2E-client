@@ -579,16 +579,17 @@ export function weeklyStreak(s: State, now = new Date()): number {
 }
 
 /** נפח אימון (בטונות) ב-8 השבועות האחרונים, מהישן לחדש */
-export function weeklyVolume(s: State, now = new Date()): { label: string; value: number }[] {
+export function weeklyVolume(s: State, now = new Date(), weeks = 8): { label: string; value: number }[] {
   const thisWeek = startOfWeek(now);
-  return Array.from({ length: 8 }, (_, i) => {
-    const ws = new Date(thisWeek.getFullYear(), thisWeek.getMonth(), thisWeek.getDate() - (7 - i) * 7);
+  return Array.from({ length: weeks }, (_, i) => {
+    const ws = new Date(thisWeek.getFullYear(), thisWeek.getMonth(), thisWeek.getDate() - (weeks - 1 - i) * 7);
     const kg = workoutsInWeek(s, ws).reduce((sum, w) => sum + w.volumeKg, 0);
     return { label: t("ש{n}", { n: i + 1 }), value: kg / 1000 };
   });
 }
 
 export interface RecordRow {
+  id: string;
   name: string;
   value: string;
   date: string;
@@ -612,6 +613,7 @@ export function personalRecords(s: State, now = new Date()): RecordRow[] {
     if (best) {
       const ageDays = (now.getTime() - new Date(best.date).getTime()) / DAY;
       rows.push({
+        id: ex.id,
         name: t(ex.name),
         value: t("{w} ק״ג × {r}", { w: best.weight, r: best.reps }),
         date: relativeDate(best.date, now),
@@ -621,6 +623,65 @@ export function personalRecords(s: State, now = new Date()): RecordRow[] {
     }
   }
   return rows.sort((a, b) => b.weight - a.weight);
+}
+
+/** סיכום שבוע: weeksBack = 0 הוא השבוע הנוכחי */
+export interface WeekDetail {
+  start: Date;
+  end: Date;
+  workouts: number;
+  sets: number;
+  volumeKg: number;
+  seconds: number;
+}
+
+export function weekDetail(s: State, weeksBack: number, now = new Date()): WeekDetail {
+  const t0 = startOfWeek(now);
+  const start = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() - weeksBack * 7);
+  const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+  const list = workoutsInWeek(s, start);
+  return {
+    start,
+    end,
+    workouts: list.length,
+    sets: list.reduce((n, w) => n + w.sets.length, 0),
+    volumeKg: list.reduce((n, w) => n + w.volumeKg, 0),
+    seconds: list.reduce((n, w) => n + (w.durationSec ?? 0), 0),
+  };
+}
+
+export interface CalendarDay {
+  date: Date;
+  future: boolean;
+  workouts: WorkoutLog[];
+}
+
+/** לוח אימונים: weeks שבועות שנגמרים בשבוע הנוכחי, מיום ראשון עד שבת */
+export function workoutCalendar(s: State, weeks = 5, now = new Date()): CalendarDay[] {
+  const first = startOfWeek(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (weeks - 1) * 7));
+  const today = startOfDay(now).getTime();
+  return Array.from({ length: weeks * 7 }, (_, i) => {
+    const date = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
+    return { date, future: date.getTime() > today, workouts: s.workouts.filter((w) => sameDay(new Date(w.date), date)) };
+  });
+}
+
+/** המשקל הגבוה ביותר בכל אימון עבור תרגיל, מהישן לחדש */
+export function exerciseSeries(s: State, exerciseId: string): number[] {
+  return [...s.workouts]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((w) => Math.max(0, ...w.sets.filter((x) => x.ex === exerciseId).map((x) => x.weight)))
+    .filter((v) => v > 0);
+}
+
+/** ממוצעים על כל האימונים שתועדו: מאמץ (RPE) ומשך. null = אין נתונים */
+export function averages(s: State): { rpe: number | null; minutes: number | null } {
+  const rpes = s.workouts.map((w) => w.rpe).filter((v) => v > 0);
+  const secs = s.workouts.map((w) => w.durationSec).filter((v): v is number => typeof v === "number" && v > 0);
+  return {
+    rpe: rpes.length ? rpes.reduce((a, b) => a + b, 0) / rpes.length : null,
+    minutes: secs.length ? secs.reduce((a, b) => a + b, 0) / secs.length / 60 : null,
+  };
 }
 
 export function workoutCount(s: State): number {

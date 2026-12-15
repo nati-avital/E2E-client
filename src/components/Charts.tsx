@@ -60,10 +60,13 @@ interface BarChartProps {
   data: { label: string; value: number }[];
   unit: string;
   height?: number;
+  /** אינדקס העמודה שנבחרה (אם מועבר onSelect, אפשר לבחור עמודה בנגיעה) */
+  selected?: number;
+  onSelect?: (index: number) => void;
 }
 
 /** גרף עמודות של נפח אימון שבועי. ציר הזמן רץ משמאל לימין גם בעברית. */
-export function BarChart({ data, unit, height = 150 }: BarChartProps) {
+export function BarChart({ data, unit, height = 150, selected, onSelect }: BarChartProps) {
   const width = 320;
   const pad = { top: 22, bottom: 22, side: 6 };
   const max = Math.max(...data.map((d) => d.value), 0.1) * 1.1;
@@ -84,11 +87,31 @@ export function BarChart({ data, unit, height = 150 }: BarChartProps) {
         const h = (d.value / max) * innerH;
         const x = pad.side + i * slot + (slot - barW) / 2;
         const y = height - pad.bottom - h;
-        const last = i === data.length - 1;
+        const shown = selected === undefined ? i === data.length - 1 : i === selected;
         return (
           <g key={d.label}>
-            <rect x={x} y={y} width={barW} height={h} className={last ? "bar bar-current" : "bar"} />
-            {last && (
+            <rect x={x} y={y} width={barW} height={h} className={shown ? "bar bar-current" : "bar"} />
+            {onSelect && (
+              <rect
+                x={pad.side + i * slot}
+                y={0}
+                width={slot}
+                height={height}
+                className="bar-hit"
+                role="button"
+                tabIndex={0}
+                aria-pressed={shown}
+                aria-label={`${d.label}: ${d.value.toFixed(1)} ${unit}`}
+                onClick={() => onSelect(i)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelect(i);
+                  }
+                }}
+              />
+            )}
+            {shown && (
               <text x={x + barW / 2} y={y - 7} textAnchor="middle" className="bar-value">
                 {d.value.toFixed(1)}
               </text>
@@ -104,18 +127,49 @@ export function BarChart({ data, unit, height = 150 }: BarChartProps) {
 }
 
 /** קו מגמה קטן (משקל גוף) */
-export function Sparkline({ values, height = 56 }: { values: number[]; height?: number }) {
+export function Sparkline({
+  values,
+  height = 56,
+  selected,
+  onSelect,
+}: {
+  values: number[];
+  height?: number;
+  /** אינדקס הנקודה שנבחרה (עם onSelect אפשר לבחור נקודה בנגיעה) */
+  selected?: number;
+  onSelect?: (index: number) => void;
+}) {
   const width = 300;
   const min = Math.min(...values) - 0.3;
   const max = Math.max(...values) + 0.3;
   const step = width / (values.length - 1);
   const pts = values.map((v, i) => [i * step, height - ((v - min) / (max - min)) * height] as const);
   const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const [lx, ly] = pts[pts.length - 1];
+  const [lx, ly] = pts[selected ?? pts.length - 1];
   return (
     <svg className="sparkline" viewBox={`-4 -6 ${width + 8} ${height + 12}`} width="100%" aria-hidden direction="ltr">
       <path d={d} className="spark-line" />
       <circle cx={lx} cy={ly} r={4.5} className="spark-dot" />
+      {onSelect &&
+        pts.map(([x, y], i) => (
+          <circle
+            key={i}
+            cx={x}
+            cy={y}
+            r={14}
+            className="spark-hit"
+            role="button"
+            tabIndex={0}
+            aria-label={`${values[i]}`}
+            onClick={() => onSelect(i)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onSelect(i);
+              }
+            }}
+          />
+        ))}
     </svg>
   );
 }
