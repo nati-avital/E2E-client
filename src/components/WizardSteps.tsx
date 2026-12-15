@@ -351,3 +351,19 @@ export function SelectedChips({ ids, onRemove }: { ids: string[]; onRemove: (id:
   );
 }
 
+
+/** הטקסטים של הרמות, בלשון הפנייה של המשתמש (g מגיע מהשאלון או מהפרופיל) */
+export function levelTexts(g: (f: string, m: string, n?: string) => string): { titles: Record<Level, string>; subs: Record<Level, string> } {
+  return {
+    titles: {
+      beginner: g("מתחילה", "מתחיל", "מתחילים"),
+      intermediate: g("בינונית", "בינוני", "רמה בינונית"),
+      advanced: g("מתקדמת", "מתקדם", "רמה מתקדמת"),
+    },
+    subs: {
+      beginner: t("חדשים או חוזרים אחרי הפסקה. מתחילים בהדרגה"),
+      intermediate: g("מתאמנת באופן קבוע חצי שנה ויותר", "מתאמן באופן קבוע חצי שנה ויותר", "מתאמנים באופן קבוע חצי שנה ויותר"),
+      advanced: g("מתאמנת שנים ומכירה את התרגילים", "מתאמן שנים ומכיר את התרגילים", "מתאמנים שנים ומכירים את התרגילים"),
+    },
+  };
+}

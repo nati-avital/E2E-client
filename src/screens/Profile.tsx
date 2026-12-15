@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { allMuscles, TRAIN_DAYS } from "../data";
-import { ADDRESS_OPTIONS, useG } from "../gender";
-import { exportJson, getProgram, goalOf, resetAll, setAddress, setName, useStore } from "../store";
+import { useG } from "../gender";
+import { useCountUp, useReady } from "../hooks";
+import { exportJson, getProgram, goalOf, resetAll, setAddress, setName, setPlan, totals, useStore, weekStats, weeklyStreak } from "../store";
 import { buildIcs } from "../reminders";
 import { deleteCloudData, signInWithEmail, signInWithGoogle, signOut, syncEnabled, useSync } from "../sync";
 import { ChevronIcon } from "../components/Icons";
 import { getLang, t } from "../i18n";
 import { programName, workoutTitle } from "../labels";
 import LanguageSwitch from "../components/LanguageSwitch";
+import PlanEditor from "../components/PlanEditor";
+import { AddressStep } from "../components/WizardSteps";
 
 function SyncCard() {
   const g = useG();
@@ -114,25 +117,65 @@ function RemindersCard() {
   );
 }
 
+/** טבעת התקדמות שבועית סביב האות הראשונה של השם */
+function ProfileHero() {
+  const store = useStore();
+  const program = getProgram(store);
+  const ready = useReady();
+  const goal = Math.max(1, goalOf(store));
+  const week = weekStats(store).workouts;
+  const total = totals(store);
+  const streak = weeklyStreak(store);
+  const nWorkouts = Math.round(useCountUp(total.workouts, 900));
+  const nStreak = Math.round(useCountUp(streak, 900));
+  const nTons = useCountUp(total.volumeKg / 1000, 900);
+  const R = 36;
+  const C = 2 * Math.PI * R;
+  const frac = Math.min(1, week / goal);
+  return (
+    <>
+      <header className="profile-head">
+        <div className="avatar-ring" role="img" aria-label={t("אימונים השבוע: {n} מתוך {total}", { n: week, total: goal })}>
+          <svg viewBox="0 0 80 80" aria-hidden>
+            <circle cx="40" cy="40" r={R} className="ar-bg" />
+            <circle cx="40" cy="40" r={R} className="ar-fg" style={{ strokeDasharray: C, strokeDashoffset: ready ? C * (1 - frac) : C }} transform="rotate(-90 40 40)" />
+          </svg>
+          <span className="avatar-letter">{store.profile.name ? store.profile.name[0] : "E"}</span>
+        </div>
+        <div>
+          <h1 className="screen-title">{store.profile.name || t("הפרופיל שלי")}</h1>
+          <p className="muted small">{programName(program)}</p>
+          <p className="small avatar-week">{t("אימונים השבוע: {n} מתוך {total}", { n: week, total: goal })}</p>
+        </div>
+      </header>
+      <div className="stat-tiles">
+        <div className="stat-tile">
+          <strong>{nWorkouts}</strong>
+          <span className="small">{t("אימונים בסך הכול")}</span>
+        </div>
+        <div className="stat-tile">
+          <strong>{nStreak}</strong>
+          <span className="small">{t("שבועות ברצף")}</span>
+        </div>
+        <div className="stat-tile">
+          <strong>{nTons.toFixed(1)}</strong>
+          <span className="small">{t("טון הועמסו")}</span>
+        </div>
+      </div>
+    </>
+  );
+}
+
 export default function Profile({ onEditPlan, onEditQuiz }: { onEditPlan: () => void; onEditQuiz: () => void }) {
   const store = useStore();
   const sync = useSync();
   const program = getProgram(store);
-  const g = useG();
   const [name, setNameInput] = useState(store.profile.name);
   const saved = name.trim() === store.profile.name;
 
   return (
     <div className="screen-inner">
-      <header className="profile-head">
-        <div className="avatar" aria-hidden>
-          {store.profile.name ? store.profile.name[0] : "E"}
-        </div>
-        <div>
-          <h1 className="screen-title">{store.profile.name || t("הפרופיל שלי")}</h1>
-          <p className="muted small">{programName(program)}</p>
-        </div>
-      </header>
+      <ProfileHero />
 
       <section className="card">
         <p className="eyebrow">{t("שם")}</p>
@@ -163,21 +206,12 @@ export default function Profile({ onEditPlan, onEditQuiz }: { onEditPlan: () => 
       </section>
 
       {getLang() === "he" && (
-      <section className="card">
-        <p className="eyebrow">{t("לשון הפנייה")}</p>
-        <div className="segmented" role="radiogroup" aria-label={t("לשון הפנייה")}>
-          {ADDRESS_OPTIONS.map((o) => (
-            <button
-              key={o.id}
-              className={store.profile.address === o.id ? "is-active" : ""}
-              aria-pressed={store.profile.address === o.id}
-              onClick={() => setAddress(o.id)}
-            >
-              {t(o.title)}
-            </button>
-          ))}
-        </div>
-      </section>
+        <section className="card">
+          <p className="eyebrow">{t("לשון הפנייה")}</p>
+          <div className="choices">
+            <AddressStep value={store.profile.address} onChange={setAddress} />
+          </div>
+        </section>
       )}
 
       <section className="card">
@@ -195,32 +229,33 @@ export default function Profile({ onEditPlan, onEditQuiz }: { onEditPlan: () => 
           ))}
         </ul>
         <p className="eyebrow">{t("השרירים שבחרתי")}</p>
-        <div className="chips">
+        <div className="chips selected-chips">
           {allMuscles
             .filter((m) => store.muscles.includes(m.id))
             .map((m) => (
-              <span key={m.id} className="chip">
-                {t(m.name)}
-              </span>
+              <button
+                key={m.id}
+                type="button"
+                className="muscle-chip is-on"
+                disabled={store.muscles.length <= 1}
+                aria-label={`${t(m.name)}: ${t("הסרה")}`}
+                onClick={() => setPlan(store.muscles.filter((x) => x !== m.id), store.days)}
+              >
+                {t(m.name)} <span aria-hidden>×</span>
+              </button>
             ))}
         </div>
-        <p className="muted small">
-          {t("האימונים רצים בסבב. אחרי כל אימון המשקלים מתעדכנים לפי דירוג המאמץ שלך.")}
-        </p>
-        <p className="muted small">
-          {store.profile.heightCm > 0 && `${t("גובה {n} ס״מ", { n: store.profile.heightCm })} · `}
-          {store.bodyWeights.length > 0 && `${t("משקל {n} ק״ג", { n: store.bodyWeights[store.bodyWeights.length - 1].kg })} · `}
-          {{ muscle: t("בניית שריר"), strength: t("התחזקות"), health: t("בריאות ותנועתיות"), "": "" }[store.profile.goal]} ·{" "}
-          {{ beginner: g("מתחילה", "מתחיל", "מתחילים"), intermediate: g("בינונית", "בינוני", "רמה בינונית"), advanced: g("מתקדמת", "מתקדם", "רמה מתקדמת") }[store.profile.level]} ·{" "}
-          {{ none: t("ללא ציוד"), home: t("ציוד ביתי"), gym: t("חדר כושר") }[store.profile.equipment]} · {t("{n} דקות", { n: store.profile.minutes })}
-        </p>
+        <p className="muted small">{t("האימונים רצים בסבב. אחרי כל אימון המשקלים מתעדכנים לפי דירוג המאמץ שלך.")}</p>
         <button className="btn btn-secondary btn-block" onClick={onEditPlan}>
-          {t("שינוי השרירים והימים")}
-        </button>
-        <button className="btn btn-ghost btn-block" onClick={onEditQuiz}>
-          {t("עדכון השאלון (מטרה, ציוד, זמן, מגבלות)")}
+          {t("הוספת שרירים מהגוף")}
         </button>
       </section>
+
+      <PlanEditor />
+
+      <button className="btn btn-ghost btn-block" onClick={onEditQuiz}>
+        {t("עדכון השאלון (מטרה, ציוד, זמן, מגבלות)")}
+      </button>
 
       <SyncCard />
 

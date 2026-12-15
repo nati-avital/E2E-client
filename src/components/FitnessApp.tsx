@@ -1,4 +1,3 @@
-import Runner from "./Runner";
 import { useState } from "react";
 import type { ProgramWorkout } from "../data";
 import { isOnboarded, nextWorkout, prepareWorkout, trainedToday, useStore } from "../store";
@@ -40,7 +39,7 @@ export default function FitnessApp() {
           <Welcome />
         ) : sync.status === "loading" || sync.status === "syncing" ? (
           <div className="splash" role="status" aria-label={t("טוען")}>
-            <Runner hero />
+            <span className="splash-ring" aria-hidden />
           </div>
         ) : (
           <Onboarding />

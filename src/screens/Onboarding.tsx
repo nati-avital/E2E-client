@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { BALANCED_MUSCLES, buildProgram, type Level, type Limit } from "../data";
+import { BALANCED_MUSCLES, buildProgram, type Limit } from "../data";
 import BodyMap from "../components/BodyMap";
 import { XIcon } from "../components/Icons";
 import { pick } from "../gender";
@@ -8,7 +8,7 @@ import { programName } from "../labels";
 import { addBodyWeight, planOptions, setupPlan, useStore, type Profile } from "../store";
 import { t } from "../i18n";
 import TimeStep from "../components/TimeStep";
-import { AddressStep, BodyStep, EquipmentStep, GoalStep, LevelStep, LimitsStep, SelectedChips } from "../components/WizardSteps";
+import { AddressStep, BodyStep, EquipmentStep, GoalStep, LevelStep, LimitsStep, SelectedChips, levelTexts } from "../components/WizardSteps";
 
 interface Props {
   /** כשמעדכנים שאלון קיים אפשר לסגור */
@@ -43,11 +43,7 @@ export default function Onboarding({ onClose }: Props) {
   const [muscles, setMuscles] = useState<string[]>(store.muscles);
 
   const g = (f: string, m: string, n: string = f) => (getLang() === "en" ? t(n) : pick(p.address, f, m, n));
-  const levels: { id: Level; title: string; sub: string }[] = [
-    { id: "beginner", title: g("מתחילה", "מתחיל", "מתחילים"), sub: t("חדשים או חוזרים אחרי הפסקה. מתחילים בהדרגה") },
-    { id: "intermediate", title: g("בינונית", "בינוני", "רמה בינונית"), sub: g("מתאמנת באופן קבוע חצי שנה ויותר", "מתאמן באופן קבוע חצי שנה ויותר", "מתאמנים באופן קבוע חצי שנה ויותר") },
-    { id: "advanced", title: g("מתקדמת", "מתקדם", "רמה מתקדמת"), sub: g("מתאמנת שנים ומכירה את התרגילים", "מתאמן שנים ומכיר את התרגילים", "מתאמנים שנים ומכירים את התרגילים") },
-  ];
+  const levels = levelTexts(g);
   const toggleLimit = (l: Limit) =>
     setP((x) => ({ ...x, limits: x.limits.includes(l) ? x.limits.filter((v) => v !== l) : [...x.limits, l] }));
   const toggleMuscle = (id: string) =>
@@ -107,8 +103,8 @@ export default function Onboarding({ onClose }: Props) {
             <LevelStep
               value={p.level}
               onChange={(level) => setP({ ...p, level })}
-              titles={Object.fromEntries(levels.map((l) => [l.id, l.title])) as Record<Level, string>}
-              subs={Object.fromEntries(levels.map((l) => [l.id, l.sub])) as Record<Level, string>}
+              titles={levels.titles}
+              subs={levels.subs}
             />
             <p className="eyebrow">{t("איפה מתאמנים?")}</p>
             <EquipmentStep value={p.equipment} onChange={(equipment) => setP({ ...p, equipment })} />

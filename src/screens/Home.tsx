@@ -3,7 +3,6 @@ import CheckinCard from "../components/CheckinCard";
 import ActivityRings from "../components/ActivityRings";
 import { Sparkline } from "../components/Charts";
 import { CheckIcon, ClockIcon, FlameIcon, PlayIcon, TrophyIcon } from "../components/Icons";
-import Runner from "../components/Runner";
 import { categoryOfMuscle } from "../data";
 import { useCountUp, useReady } from "../hooks";
 import {
@@ -114,7 +113,6 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
 
       {workout && (
         <section {...reveal()} className="card workout-card hero-workout reveal">
-          <Runner />
           <div className="eyebrow">{completedToday ? t("הושלם היום · האימון הבא") : t("האימון של היום")}</div>
           <h2 className="workout-title">
             {workoutHeading(workout.letter, workout.title)}
