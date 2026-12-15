@@ -1,13 +1,14 @@
 import { useState, type ReactNode } from "react";
 import { allMuscles } from "../data";
 import { useG } from "../gender";
+import { t } from "../i18n";
 
 interface Props {
   selected: string[];
   onToggle: (id: string) => void;
 }
 
-const nameOf = (id: string) => allMuscles.find((m) => m.id === id)?.name ?? id;
+const nameOf = (id: string) => t(allMuscles.find((m) => m.id === id)?.name ?? id);
 
 interface RegionProps {
   id: string;
@@ -72,16 +73,16 @@ export default function BodyMap({ selected, onToggle }: Props) {
 
   return (
     <div className="body-map">
-      <div className="segmented" role="tablist" aria-label="צד הגוף">
+      <div className="segmented" role="tablist" aria-label={t("צד הגוף")}>
         <button className={view === "front" ? "is-active" : ""} onClick={() => setView("front")}>
-          קדמי
+          {t("קדמי")}
         </button>
         <button className={view === "back" ? "is-active" : ""} onClick={() => setView("back")}>
-          אחורי
+          {t("אחורי")}
         </button>
       </div>
 
-      <svg viewBox="0 0 200 372" className="body-svg" role="group" aria-label={view === "front" ? "גוף, מבט קדמי" : "גוף, מבט אחורי"}>
+      <svg viewBox="0 0 200 372" className="body-svg" role="group" aria-label={view === "front" ? t("גוף, מבט קדמי") : t("גוף, מבט אחורי")}>
         <Silhouette />
 
         {view === "front" ? (
@@ -152,7 +153,7 @@ export default function BodyMap({ selected, onToggle }: Props) {
 
       <p className="body-hint" aria-live="polite">
         {focus
-          ? `${nameOf(focus)} · ${selected.includes(focus) ? "נבחר" : "לא נבחר"}`
+          ? `${nameOf(focus)} · ${selected.includes(focus) ? t("נבחר") : t("לא נבחר")}`
           : g("לחצי על שריר כדי לבחור אותו", "לחץ על שריר כדי לבחור אותו", "לחצו על שריר כדי לבחור אותו")}
       </p>
     </div>

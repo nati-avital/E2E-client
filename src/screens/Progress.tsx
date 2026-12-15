@@ -2,6 +2,8 @@ import { useState } from "react";
 import { addBodyWeight, personalRecords, useStore, weeklyVolume as calcVolume, workoutCount } from "../store";
 import { BarChart, Sparkline } from "../components/Charts";
 import { TrophyIcon } from "../components/Icons";
+import { t } from "../i18n";
+import { locale, workoutTitle } from "../labels";
 
 export default function Progress() {
   const store = useStore();
@@ -28,16 +30,16 @@ export default function Progress() {
   return (
     <div className="screen-inner">
       <header className="screen-header">
-        <h1 className="screen-title">התקדמות</h1>
-        <span className="muted small">8 השבועות האחרונים</span>
+        <h1 className="screen-title">{t("התקדמות")}</h1>
+        <span className="muted small">{t("8 השבועות האחרונים")}</span>
       </header>
 
       <section className="card">
         <div className="card-head">
           <div>
-            <p className="eyebrow">נפח אימון שבועי</p>
+            <p className="eyebrow">{t("נפח אימון שבועי")}</p>
             <p className="big-number">
-              {last.toFixed(1)} <span className="unit">טון</span>
+              {last.toFixed(1)} <span className="unit">{t("טון")}</span>
             </p>
           </div>
           {growth !== null && (
@@ -46,27 +48,31 @@ export default function Progress() {
                 {growth >= 0 ? "+" : ""}
                 {growth}%
               </bdi>{" "}
-              מהשבוע הראשון
+              {t("מהשבוע הראשון")}
             </span>
           )}
         </div>
-        <BarChart data={weeklyVolume} unit="טון" />
+        <BarChart data={weeklyVolume} unit={t("טון")} />
         {workoutCount(store) === 0 && (
-          <p className="muted small">עדיין אין אימונים. אחרי האימון הראשון הנפח יופיע כאן.</p>
+          <p className="muted small">{t("עדיין אין אימונים. אחרי האימון הראשון הנפח יופיע כאן.")}</p>
         )}
       </section>
 
       <section className="card">
         <div className="card-head">
           <div>
-            <p className="eyebrow">משקל גוף</p>
+            <p className="eyebrow">{t("משקל גוף")}</p>
             <p className="big-number">
-              {bodyWeight.length ? bodyWeight[bodyWeight.length - 1] : "—"} <span className="unit">ק״ג</span>
+              {bodyWeight.length ? bodyWeight[bodyWeight.length - 1] : "—"} <span className="unit">{t("ק״ג")}</span>
             </p>
           </div>
           {wDelta !== null && (
             <span className="delta">
-              {Number(wDelta) === 0 ? "ללא שינוי" : `${Number(wDelta) < 0 ? "ירידה" : "עלייה"} של ${Math.abs(Number(wDelta))} ק״ג`} מאז השקילה הראשונה
+              {Number(wDelta) === 0
+                ? t("ללא שינוי מאז השקילה הראשונה")
+                : Number(wDelta) < 0
+                  ? t("ירידה של {n} ק״ג מאז השקילה הראשונה", { n: Math.abs(Number(wDelta)) })
+                  : t("עלייה של {n} ק״ג מאז השקילה הראשונה", { n: Math.abs(Number(wDelta)) })}
             </span>
           )}
         </div>
@@ -81,24 +87,24 @@ export default function Progress() {
           <input
             className="weight-input"
             inputMode="decimal"
-            placeholder="משקל היום (ק״ג)"
-            aria-label="משקל גוף בק״ג"
+            placeholder={t("משקל היום (ק״ג)")}
+            aria-label={t("משקל גוף בק״ג")}
             value={input}
             onChange={(e) => setInput(e.target.value)}
           />
           <button className="btn btn-secondary" type="submit">
-            הוספה
+            {t("הוספה")}
           </button>
         </form>
       </section>
 
       {recovery.length > 0 && (
         <section className="card">
-          <p className="eyebrow">שינה ודופק מנוחה (בדיקות הבוקר)</p>
-          {sleepData.some((d) => d.value > 0) && <BarChart data={sleepData} unit="שעות" />}
+          <p className="eyebrow">{t("שינה ודופק מנוחה (בדיקות הבוקר)")}</p>
+          {sleepData.some((d) => d.value > 0) && <BarChart data={sleepData} unit={t("שעות")} />}
           {hrValues.length > 1 && (
             <>
-              <p className="muted small">דופק מנוחה: {hrValues[hrValues.length - 1]} (הראשון: {hrValues[0]})</p>
+              <p className="muted small">{t("דופק מנוחה: {last} (הראשון: {first})", { last: hrValues[hrValues.length - 1], first: hrValues[0] })}</p>
               <Sparkline values={hrValues} />
             </>
           )}
@@ -106,18 +112,18 @@ export default function Progress() {
       )}
 
       <section className="card">
-        <p className="eyebrow">היסטוריית אימונים</p>
-        {recent.length === 0 && <p className="muted small">אימונים שהושלמו יופיעו כאן.</p>}
+        <p className="eyebrow">{t("היסטוריית אימונים")}</p>
+        {recent.length === 0 && <p className="muted small">{t("אימונים שהושלמו יופיעו כאן.")}</p>}
         <ul className="history">
           {recent.map((w) => (
             <li key={w.id}>
               <span className="history-main">
-                <strong>{w.title}</strong>
-                <span className="muted small">{new Date(w.date).toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" })}</span>
+                <strong>{workoutTitle(w.title)}</strong>
+                <span className="muted small">{new Date(w.date).toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}</span>
               </span>
               <span className="history-meta small">
-                {w.sets.length} סטים · RPE {w.rpe}
-                {w.durationSec ? ` · ${Math.max(1, Math.round(w.durationSec / 60))} דק׳` : ""}
+                {t("{n} סטים", { n: w.sets.length })} · RPE {w.rpe}
+                {w.durationSec ? ` · ${t("{n} דק׳", { n: Math.max(1, Math.round(w.durationSec / 60)) })}` : ""}
               </span>
             </li>
           ))}
@@ -125,8 +131,8 @@ export default function Progress() {
       </section>
 
       <section className="card">
-        <p className="eyebrow">שיאים אישיים</p>
-        {records.length === 0 && <p className="muted small">שיאים יופיעו כאן אחרי האימון הראשון.</p>}
+        <p className="eyebrow">{t("שיאים אישיים")}</p>
+        {records.length === 0 && <p className="muted small">{t("שיאים יופיעו כאן אחרי האימון הראשון.")}</p>}
         <ul className="records">
           {records.map((r) => (
             <li key={r.name}>
@@ -139,7 +145,7 @@ export default function Progress() {
               </span>
               <span className="record-value">
                 {r.value}
-                {r.isNew && <span className="badge">חדש</span>}
+                {r.isNew && <span className="badge">{t("חדש")}</span>}
               </span>
             </li>
           ))}

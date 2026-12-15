@@ -2133,3 +2133,11 @@
   text-underline-offset: 3px;
   min-height: 32px;
 }
+
+/* אנגלית (LTR): חיצים ואייקונים שמצביעים לכיוון הקריאה */
+.app[dir="ltr"] .flip {
+  transform: none;
+}
+.app[dir="ltr"] .link-row svg {
+  transform: scaleX(-1);
+}

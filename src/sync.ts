@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { t } from "./i18n";
 import { getState, mergeRemote, subscribeStore, type State } from "./store";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -93,7 +94,7 @@ export function initSync() {
 }
 
 export async function signInWithEmail(email: string): Promise<string | null> {
-  if (!syncEnabled) return "הסנכרון לא מוגדר";
+  if (!syncEnabled) return t("הסנכרון לא מוגדר");
   const sb = await client();
   const { error } = await sb.auth.signInWithOtp({
     email,
@@ -103,7 +104,7 @@ export async function signInWithEmail(email: string): Promise<string | null> {
 }
 
 export async function signInWithGoogle(): Promise<string | null> {
-  if (!syncEnabled) return "הסנכרון לא מוגדר";
+  if (!syncEnabled) return t("הסנכרון לא מוגדר");
   const sb = await client();
   const { error } = await sb.auth.signInWithOAuth({
     provider: "google",

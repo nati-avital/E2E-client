@@ -210,7 +210,8 @@ export const TRAIN_DAYS: Record<number, number[]> = {
 };
 
 export interface Program {
-  name: string;
+  /** כמה שרירים נבחרו (לתצוגת שם התוכנית, ראו labels.ts) */
+  muscleCount: number;
   weeklyGoal: number;
   workouts: ProgramWorkout[];
   /** שרירים שלא נכנסו לתוכנית בגלל הזמן הזמין */
@@ -264,7 +265,7 @@ const LETTERS = ["A", "B", "C", "D", "E"];
  * מסנן לפי ציוד ומגבלות, ומחלק לימי האימון לפי סדר הקטגוריות.
  */
 export function buildProgram(muscleIds: string[], daysWanted: number, o: PlanOptions = defaultPlanOptions): Program {
-  const empty: Program = { name: "", weeklyGoal: 0, workouts: [], trimmed: [], uncovered: [] };
+  const empty: Program = { muscleCount: 0, weeklyGoal: 0, workouts: [], trimmed: [], uncovered: [] };
   const selected = allMuscles.filter((m) => muscleIds.includes(m.id));
   if (selected.length === 0) return empty;
 
@@ -326,7 +327,7 @@ export function buildProgram(muscleIds: string[], daysWanted: number, o: PlanOpt
     });
   }
   return {
-    name: `${selected.length === 1 ? "שריר אחד" : `${selected.length} שרירים`} · ${days === 1 ? "אימון אחד" : `${days} אימונים`} בשבוע`,
+    muscleCount: selected.length,
     weeklyGoal: days,
     workouts,
     trimmed,

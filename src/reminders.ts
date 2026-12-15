@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 /** תזכורות אימון דרך היומן של הטלפון: קובץ שחוזר כל שבוע בימי האימון, עם התראה לפני. אין צורך בשרת */
 
 const BYDAY = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
@@ -32,11 +34,11 @@ export function buildIcs(weekdays: number[], time: string, now = new Date(), min
       `DTSTART:${fmt(new Date(start.getFullYear(), start.getMonth(), start.getDate(), h, min))}`,
       `DTEND:${fmt(end)}`,
       `RRULE:FREQ=WEEKLY;BYDAY=${BYDAY[wd]}`,
-      `SUMMARY:${esc("אימון E2E")}`,
-      `DESCRIPTION:${esc("הגיע הזמן להתאמן. פותחים את E2E ומתחילים את אימון היום.")}`,
+      `SUMMARY:${esc(t("אימון E2E"))}`,
+      `DESCRIPTION:${esc(t("הגיע הזמן להתאמן. פותחים את E2E ומתחילים את אימון היום."))}`,
       "BEGIN:VALARM",
       "ACTION:DISPLAY",
-      `DESCRIPTION:${esc("אימון E2E בעוד 15 דקות")}`,
+      `DESCRIPTION:${esc(t("אימון E2E בעוד 15 דקות"))}`,
       "TRIGGER:-PT15M",
       "END:VALARM",
       "END:VEVENT",

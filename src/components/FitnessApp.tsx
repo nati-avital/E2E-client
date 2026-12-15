@@ -12,13 +12,14 @@ import Onboarding from "../screens/Onboarding";
 import Welcome from "../screens/Welcome";
 import { useSync } from "../sync";
 import { ChartIcon, HomeIcon, UserIcon } from "./Icons";
+import { isRtl, t, useLang } from "../i18n";
 
 type Tab = "home" | "progress" | "profile";
 
 const tabs: { id: Tab; label: string; Icon: typeof HomeIcon }[] = [
-  { id: "home", label: "היום", Icon: HomeIcon },
-  { id: "progress", label: "התקדמות", Icon: ChartIcon },
-  { id: "profile", label: "פרופיל", Icon: UserIcon },
+  { id: "home", label: "היום", Icon: HomeIcon }, // i18n-key
+  { id: "progress", label: "התקדמות", Icon: ChartIcon }, // i18n-key
+  { id: "profile", label: "פרופיל", Icon: UserIcon }, // i18n-key
 ];
 
 export default function FitnessApp() {
@@ -26,18 +27,19 @@ export default function FitnessApp() {
   const [activeWorkout, setActiveWorkout] = useState<ProgramWorkout | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
+  useLang(); // מרענן את כל המסכים כשהשפה משתנה
   const store = useStore();
   const sync = useSync();
   const completedToday = trainedToday(store);
 
   return (
-    <div className={`app theme-${design.id}`} dir="rtl" lang="he">
+    <div className={`app theme-${design.id}`} dir={isRtl() ? "rtl" : "ltr"} lang={isRtl() ? "he" : "en"}>
       {!isOnboarded(store) ? (
         // מסך הפתיחה הוא הראשון שרואים. רק מי שכבר מחוברת וטוענת נתונים רואה טעינה
         !store.welcomed && !sync.email && sync.status !== "syncing" ? (
           <Welcome />
         ) : sync.status === "loading" || sync.status === "syncing" ? (
-          <div className="splash" role="status" aria-label="טוען">
+          <div className="splash" role="status" aria-label={t("טוען")}>
             <Runner hero />
           </div>
         ) : (
@@ -61,7 +63,7 @@ export default function FitnessApp() {
         {tab === "profile" && <Profile onEditPlan={() => setPickerOpen(true)} onEditQuiz={() => setOnboardingOpen(true)} />}
       </main>
 
-      <nav className="tabbar" aria-label="ניווט ראשי">
+      <nav className="tabbar" aria-label={t("ניווט ראשי")}>
         {tabs.map(({ id, label, Icon }) => (
           <button
             key={id}
@@ -70,7 +72,7 @@ export default function FitnessApp() {
             aria-current={tab === id ? "page" : undefined}
           >
             <Icon size={22} />
-            <span>{label}</span>
+            <span>{t(label)}</span>
           </button>
         ))}
       </nav>

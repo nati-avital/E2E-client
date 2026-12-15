@@ -22,6 +22,8 @@ import {
   weekStrip,
   weeklyStreak,
 } from "../store";
+import { locale, equipmentLabel, programName, workoutHeading, workoutTitle } from "../labels";
+import { t } from "../i18n";
 
 interface Props {
   completedToday: boolean;
@@ -30,7 +32,7 @@ interface Props {
 }
 
 const COLORS = { workouts: "#c6ff3d", sets: "#38bdf8", volume: "#ff7a59" };
-const DAY_LABELS = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
+const DAY_LABELS = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"]; // i18n-key
 
 function fmtDuration(sec: number): string {
   const m = Math.round(sec / 60);
@@ -58,8 +60,8 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
   const streak = weeklyStreak(store);
   const now = new Date();
   const hour = now.getHours();
-  const hello = hour < 5 ? "לילה טוב" : hour < 12 ? "בוקר טוב" : hour < 18 ? "צהריים טובים" : "ערב טוב";
-  const dateText = now.toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" });
+  const hello = hour < 5 ? t("לילה טוב") : hour < 12 ? t("בוקר טוב") : hour < 18 ? t("צהריים טובים") : t("ערב טוב");
+  const dateText = now.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
   const name = store.profile.name;
   const last = store.workouts[store.workouts.length - 1];
 
@@ -80,15 +82,17 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
     const diff = Math.round(((stats.volumeKg - stats.lastWeekVolumeKg) / stats.lastWeekVolumeKg) * 100);
     insights.push(
       diff === 0
-        ? "הנפח השבוע זהה לשבוע שעבר."
-        : `הנפח השבוע ${diff > 0 ? "גבוה" : "נמוך"} ב-${Math.abs(diff)}% משבוע שעבר.`,
+        ? t("הנפח השבוע זהה לשבוע שעבר.")
+        : diff > 0
+          ? t("הנפח השבוע גבוה ב-{n}% משבוע שעבר.", { n: Math.abs(diff) })
+          : t("הנפח השבוע נמוך ב-{n}% משבוע שעבר.", { n: Math.abs(diff) }),
     );
   }
   if (store.workouts.length > 0) {
-    const planned = new Set(program.workouts.flatMap((w) => w.exercises.map((e) => categoryOfMuscle(e.muscle)?.name ?? "")));
+    const planned = new Set(program.workouts.flatMap((w) => w.exercises.map((e) => (categoryOfMuscle(e.muscle) ? t(categoryOfMuscle(e.muscle)!.name) : ""))));
     const trained = new Set(cats.map((c) => c.name));
     const missing = [...planned].filter((n) => n && !trained.has(n));
-    if (missing.length) insights.push(`בחודש האחרון עוד לא התאמנת על: ${missing.join(", ")}.`);
+    if (missing.length) insights.push(t("בחודש האחרון עוד לא התאמנת על: {list}.", { list: missing.join(", ") }));
   }
 
   let idx = 0;
@@ -101,7 +105,7 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
           <p className="muted small">{dateText}</p>
           <h1 className="greeting">{name ? `${hello}, ${name}` : hello}</h1>
         </div>
-        <div className="streak streak-live" title="רצף שבועות שבהם הושג יעד האימונים" aria-label={`רצף של ${streak} שבועות`}>
+        <div className="streak streak-live" title={t("רצף שבועות שבהם הושג יעד האימונים")} aria-label={t("רצף של {n} שבועות", { n: streak })}>
           <FlameIcon size={16} />
           {streak}
         </div>
@@ -110,20 +114,20 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
       {workout && (
         <section {...reveal()} className="card workout-card hero-workout reveal">
           <Runner />
-          <div className="eyebrow">{completedToday ? "הושלם היום · האימון הבא" : "האימון של היום"}</div>
+          <div className="eyebrow">{completedToday ? t("הושלם היום · האימון הבא") : t("האימון של היום")}</div>
           <h2 className="workout-title">
-            אימון {workout.letter} · {workout.title}
+            {workoutHeading(workout.letter, workout.title)}
           </h2>
           <div className="chips">
             <span className="chip">
-              <ClockIcon size={15} /> כ-{workout.minutes} דק׳
+              <ClockIcon size={15} /> {t("כ-{n} דק׳", { n: workout.minutes })}
             </span>
-            <span className="chip">{workout.exercises.length} תרגילים</span>
-            <span className="chip">{workout.equipment}</span>
+            <span className="chip">{t("{n} תרגילים", { n: workout.exercises.length })}</span>
+            <span className="chip">{equipmentLabel(workout.equipment)}</span>
           </div>
 
           <button className="btn btn-primary btn-block btn-lg btn-pulse" onClick={onStart}>
-            <PlayIcon size={20} /> {resumable ? "המשך אימון" : completedToday ? "אימון נוסף" : "התחל אימון"}
+            <PlayIcon size={20} /> {resumable ? t("המשך אימון") : completedToday ? t("אימון נוסף") : t("התחל אימון")}
           </button>
 
           <ol className="exercise-preview">
@@ -131,10 +135,10 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
               const w = plannedWeight(e.id, 0, store);
               return (
                 <li key={e.id}>
-                  <span>{e.name}</span>
+                  <span>{t(e.name)}</span>
                   <span className="muted">
                     {e.sets}×{e.reps}
-                    {e.unit === "ק״ג" ? (w ? ` · ${w} ק״ג` : "") : e.unit === "שניות" ? " שניות" : ""}
+                    {e.unit === "ק״ג" ? (w ? ` · ${w} ${t("ק״ג")}` : "") : e.unit === "שניות" ? ` ${t("שניות")}` : ""}
                   </span>
                 </li>
               );
@@ -145,40 +149,40 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
 
       {isDeload(store) && (
         <section {...reveal()} className="card notice reveal">
-          <p className="eyebrow">שבוע הורדת עומס</p>
-          <p className="small">המשקלים קלים ב-10% ובכל תרגיל סט אחד פחות, כדי שהגוף יתאושש. אחר כך חוזרים להתקדם.</p>
+          <p className="eyebrow">{t("שבוע הורדת עומס")}</p>
+          <p className="small">{t("המשקלים קלים ב-10% ובכל תרגיל סט אחד פחות, כדי שהגוף יתאושש. אחר כך חוזרים להתקדם.")}</p>
         </section>
       )}
 
       <section {...reveal()} className="card reveal">
-        <p className="eyebrow">השבוע שלך</p>
+        <p className="eyebrow">{t("השבוע שלך")}</p>
         <div className="rings-row">
           <ActivityRings rings={rings} />
           <ul className="rings-legend">
             <li>
               <i style={{ background: COLORS.workouts }} />
-              <span>אימונים</span>
+              <span>{t("אימונים")}</span>
               <strong>
                 <Count value={stats.workouts} />/{goal}
               </strong>
             </li>
             <li>
               <i style={{ background: COLORS.sets }} />
-              <span>סטים</span>
+              <span>{t("סטים")}</span>
               <strong>
                 <Count value={stats.sets} />/{stats.plannedSets}
               </strong>
             </li>
             <li>
               <i style={{ background: COLORS.volume }} />
-              <span>נפח (טון)</span>
+              <span>{t("נפח (טון)")}</span>
               <strong>
                 <Count value={stats.volumeKg / 1000} decimals={1} />
               </strong>
             </li>
           </ul>
         </div>
-        <div className="week-strip" aria-label="השבוע שלך">
+        <div className="week-strip" aria-label={t("השבוע שלך")}>
           {week.map((d) => {
             const status = d.status === "today" && completedToday ? "done" : d.status;
             return (
@@ -191,9 +195,11 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
         </div>
         <p className="muted small">
           {stats.workouts >= goal
-            ? "יעד השבוע הושג. כל הכבוד!"
-            : `עוד ${goal - stats.workouts} ${goal - stats.workouts === 1 ? "אימון" : "אימונים"} להשגת היעד.`}
-          {last && ` האימון האחרון: ${last.title}, ${relativeDate(last.date)}.`}
+            ? t("יעד השבוע הושג. כל הכבוד!")
+            : goal - stats.workouts === 1
+              ? t("עוד אימון אחד להשגת היעד.")
+              : t("עוד {n} אימונים להשגת היעד.", { n: goal - stats.workouts })}
+          {last && ` ${t("האימון האחרון: {title}, {when}.", { title: workoutTitle(last.title), when: relativeDate(last.date) })}`}
         </p>
       </section>
 
@@ -204,30 +210,30 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
           <strong>
             <Count value={all.workouts} />
           </strong>
-          <span>אימונים בסך הכול</span>
+          <span>{t("אימונים בסך הכול")}</span>
         </div>
         <div className="stat-tile">
           <strong>
             <Count value={all.volumeKg / 1000} decimals={all.volumeKg >= 10_000 ? 0 : 1} />
           </strong>
-          <span>טון הועמסו</span>
+          <span>{t("טון הועמסו")}</span>
         </div>
         <div className="stat-tile">
           <strong>{all.seconds > 0 ? fmtDuration(all.seconds) : <Count value={all.sets} />}</strong>
-          <span>{all.seconds > 0 ? (all.seconds >= 3600 ? "שעות אימון" : "דקות אימון") : "סטים בסך הכול"}</span>
+          <span>{all.seconds > 0 ? (all.seconds >= 3600 ? t("שעות אימון") : t("דקות אימון")) : t("סטים בסך הכול")}</span>
         </div>
       </section>
 
       {stats.volumeKg > 0 && (
         <section {...reveal()} className="card reveal">
-          <p className="eyebrow">נפח לפי יום, השבוע</p>
-          <div className="day-bars" role="img" aria-label="נפח אימון לפי יום בשבוע">
+          <p className="eyebrow">{t("נפח לפי יום, השבוע")}</p>
+          <div className="day-bars" role="img" aria-label={t("נפח אימון לפי יום בשבוע")}>
             {stats.daily.map((v, i) => (
               <div key={i} className="day-bar">
                 <div className="day-bar-track">
                   <div className="day-bar-fill" style={{ height: ready ? `${(v / maxDay) * 100}%` : "0%" }} />
                 </div>
-                <span>{DAY_LABELS[i]}</span>
+                <span>{t(DAY_LABELS[i])}</span>
               </div>
             ))}
           </div>
@@ -236,7 +242,7 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
 
       {cats.length > 0 && (
         <section {...reveal()} className="card reveal">
-          <p className="eyebrow">על מה התאמנת ב-4 השבועות האחרונים</p>
+          <p className="eyebrow">{t("על מה התאמנת ב-4 השבועות האחרונים")}</p>
           <ul className="cat-bars">
             {cats.map((c, i) => (
               <li key={c.id}>
@@ -244,7 +250,7 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
                 <div className="cat-track">
                   <div className="cat-fill" style={{ width: ready ? `${(c.sets / maxCat) * 100}%` : "0%", transitionDelay: `${i * 90}ms` }} />
                 </div>
-                <strong>{c.sets} סטים</strong>
+                <strong>{t("{n} סטים", { n: c.sets })}</strong>
               </li>
             ))}
           </ul>
@@ -253,7 +259,7 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
 
       {records.length > 0 && (
         <section {...reveal()} className="card reveal">
-          <p className="eyebrow">שיאים אישיים</p>
+          <p className="eyebrow">{t("שיאים אישיים")}</p>
           <ul className="records">
             {records.map((r) => (
               <li key={r.name}>
@@ -266,7 +272,7 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
                 </span>
                 <span className="record-value">
                   {r.value}
-                  {r.isNew && <span className="badge">חדש</span>}
+                  {r.isNew && <span className="badge">{t("חדש")}</span>}
                 </span>
               </li>
             ))}
@@ -278,14 +284,14 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
         <section {...reveal()} className="card reveal">
           <div className="card-head">
             <div>
-              <p className="eyebrow">משקל גוף</p>
+              <p className="eyebrow">{t("משקל גוף")}</p>
               <p className="big-number">
-                {bodyWeights[bodyWeights.length - 1]} <span className="unit">ק״ג</span>
+                {bodyWeights[bodyWeights.length - 1]} <span className="unit">{t("ק״ג")}</span>
               </p>
             </div>
             {bodyWeights.length > 1 && (
               <span className="delta">
-                <bdi dir="ltr">{(bodyWeights[bodyWeights.length - 1] - bodyWeights[0]).toFixed(1)}</bdi> ק״ג מהשקילה הראשונה
+                <bdi dir="ltr">{(bodyWeights[bodyWeights.length - 1] - bodyWeights[0]).toFixed(1)}</bdi> {t("ק״ג מהשקילה הראשונה")}
               </span>
             )}
           </div>
@@ -295,7 +301,7 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
 
       {insights.length > 0 && (
         <section {...reveal()} className="card reveal">
-          <p className="eyebrow">תובנות</p>
+          <p className="eyebrow">{t("תובנות")}</p>
           <ul className="notes-list">
             {insights.map((n) => (
               <li key={n} className="small">
@@ -308,7 +314,7 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
 
       {store.notes.length > 0 && (
         <section {...reveal()} className="card reveal">
-          <p className="eyebrow">מה השתנה אחרי האימון האחרון</p>
+          <p className="eyebrow">{t("מה השתנה אחרי האימון האחרון")}</p>
           <ul className="notes-list">
             {store.notes.slice(0, 5).map((n) => (
               <li key={n} className="small">
@@ -320,7 +326,7 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
       )}
 
       <button className="btn btn-ghost btn-block" onClick={onEditPlan}>
-        {program.name || "שינוי התוכנית"} · שינוי השרירים והימים
+        {programName(program) || t("שינוי התוכנית")} · {t("שינוי השרירים והימים")}
       </button>
     </div>
   );

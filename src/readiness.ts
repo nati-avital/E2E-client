@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 /** בדיקת בוקר שהמשתמשת מזינה בעצמה (אין חיבור לשעון באתר). כל השדות אופציונליים חוץ מהתאריך */
 export interface CheckIn {
   /** יום (YYYY-MM-DD, שעון מקומי) */
@@ -43,15 +45,15 @@ export function assessReadiness(all: CheckIn[], today: CheckIn | undefined): Rea
   const reasons: string[] = [];
   if (!today) return { light: false, reasons };
   const history = all.filter((c) => c.date < today.date).sort((a, b) => a.date.localeCompare(b.date));
-  if (today.sleepH !== undefined && today.sleepH < 6) reasons.push(`ישנת ${+today.sleepH.toFixed(1)} שעות, פחות מ-6`);
-  if (today.energy !== undefined && today.energy <= 2) reasons.push("האנרגיה שדיווחת נמוכה");
+  if (today.sleepH !== undefined && today.sleepH < 6) reasons.push(t("ישנת {h} שעות, פחות מ-6", { h: +today.sleepH.toFixed(1) }));
+  if (today.energy !== undefined && today.energy <= 2) reasons.push(t("האנרגיה שדיווחת נמוכה"));
   const hrBase = baseline(history, (c) => c.restingHr);
   if (today.restingHr !== undefined && hrBase !== null && today.restingHr - hrBase >= 7) {
-    reasons.push(`דופק המנוחה גבוה ב-${Math.round(today.restingHr - hrBase)} פעימות מהרגיל`);
+    reasons.push(t("דופק המנוחה גבוה ב-{n} פעימות מהרגיל", { n: Math.round(today.restingHr - hrBase) }));
   }
   const hrvBase = baseline(history, (c) => c.hrv);
   if (today.hrv !== undefined && hrvBase !== null && today.hrv <= hrvBase * 0.8) {
-    reasons.push(`ה-HRV נמוך ב-${Math.round((1 - today.hrv / hrvBase) * 100)}% מהרגיל`);
+    reasons.push(t("ה-HRV נמוך ב-{n}% מהרגיל", { n: Math.round((1 - today.hrv / hrvBase) * 100) }));
   }
   return { light: reasons.length > 0, reasons };
 }

@@ -1,4 +1,6 @@
 import { clearDraft } from "./draft";
+import { t } from "./i18n";
+import { locale } from "./labels";
 import { suggestWeight } from "./suggest";
 import { assessReadiness, dayKey, validCheckIn, type CheckIn } from "./readiness";
 import { useSyncExternalStore } from "react";
@@ -229,13 +231,13 @@ const startOfWeek = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDa
 
 export function relativeDate(iso: string, now = new Date()): string {
   const days = Math.round((startOfDay(now).getTime() - startOfDay(new Date(iso)).getTime()) / DAY);
-  if (days <= 0) return "היום";
-  if (days === 1) return "אתמול";
-  if (days < 7) return `לפני ${days} ימים`;
+  if (days <= 0) return t("היום");
+  if (days === 1) return t("אתמול");
+  if (days < 7) return t("לפני {n} ימים", { n: days });
   const weeks = Math.floor(days / 7);
-  if (weeks === 1) return "לפני שבוע";
-  if (weeks < 5) return `לפני ${weeks} שבועות`;
-  return new Date(iso).toLocaleDateString("he-IL", { day: "numeric", month: "long" });
+  if (weeks === 1) return t("לפני שבוע");
+  if (weeks < 5) return t("לפני {n} שבועות", { n: weeks });
+  return new Date(iso).toLocaleDateString(locale(), { day: "numeric", month: "long" });
 }
 
 /* ───────── התאמת האימון הבא ───────── */
@@ -282,7 +284,7 @@ interface Adaptation {
   notes: string[];
 }
 
-const kg = (n: number) => `${+n.toFixed(1)} ק״ג`;
+const kg = (n: number) => t("{n} ק״ג", { n: +n.toFixed(1) });
 
 /** ההתאמה אחרי אימון: התקדמות כפולה (קודם חזרות, אחר כך משקל) לפי הביצוע ודירוג המאמץ, עם משפט הסבר לכל שינוי */
 function adapt(workout: ProgramWorkout, sets: SetLog[], rpe: number): Adaptation {
@@ -296,14 +298,14 @@ function adapt(workout: ProgramWorkout, sets: SetLog[], rpe: number): Adaptation
       if (top <= 0) continue;
       if (!complete) {
         out.weights[ex.id] = top;
-        out.notes.push(`${ex.name}: נשאר ${kg(top)}, כי לא הגעת לכל החזרות בכל הסטים.`);
+        out.notes.push(t("{name}: נשאר {w}, כי לא הגעת לכל החזרות בכל הסטים.", { name: t(ex.name), w: kg(top) }));
       } else if (rpe >= 9) {
         out.weights[ex.id] = top;
-        out.notes.push(`${ex.name}: נשאר ${kg(top)}, כי המאמץ היה גבוה (RPE ${rpe}).`);
+        out.notes.push(t("{name}: נשאר {w}, כי המאמץ היה גבוה (RPE {rpe}).", { name: t(ex.name), w: kg(top), rpe }));
       } else {
         const inc = rpe <= 6 ? ex.step * 2 : ex.step;
         out.weights[ex.id] = +(top + inc).toFixed(1);
-        out.notes.push(`${ex.name}: +${kg(inc)} (${kg(top)} ← ${kg(top + inc)}), כי סיימת את כל החזרות ב-RPE ${rpe}.`);
+        out.notes.push(t("{name}: +{inc} ({from} ← {to}), כי סיימת את כל החזרות ב-RPE {rpe}.", { name: t(ex.name), inc: kg(inc), from: kg(top), to: kg(top + inc), rpe }));
       }
     } else if (complete && rpe <= 8) {
       const base = findExercise(ex.id)?.reps ?? ex.reps;
@@ -311,7 +313,7 @@ function adapt(workout: ProgramWorkout, sets: SetLog[], rpe: number): Adaptation
       const next = Math.min(ex.reps + inc, Math.round(base * 1.5));
       if (next > ex.reps) {
         out.reps[ex.id] = next;
-        out.notes.push(`${ex.name}: ${ex.reps} ← ${next} ${ex.unit === "שניות" ? "שניות" : "חזרות"}, כי סיימת את כל הסטים ב-RPE ${rpe}.`);
+        out.notes.push(t("{name}: {from} ← {to} {unit}, כי סיימת את כל הסטים ב-RPE {rpe}.", { name: t(ex.name), from: ex.reps, to: next, unit: ex.unit === "שניות" ? t("שניות") : t("חזרות"), rpe }));
       }
     }
   }
@@ -346,12 +348,12 @@ export function saveWorkout(workout: ProgramWorkout, sets: SetLog[], rpe: number
     sinceDeload = 0;
     notes.push(
       deloadLeft > 0
-        ? "זה אימון הורדת עומס: משקלים קלים יותר כדי שהגוף יתאושש. נחזור להתקדמות בהמשך."
-        : "סיימת את שבוע הורדת העומס. האימון הבא חוזר למשקלים הרגילים.",
+        ? t("זה אימון הורדת עומס: משקלים קלים יותר כדי שהגוף יתאושש. נחזור להתקדמות בהמשך.")
+        : t("סיימת את שבוע הורדת העומס. האימון הבא חוזר למשקלים הרגילים."),
     );
   } else if (isLightToday(state)) {
     // אימון קל לפי בדיקת הבוקר: לא משנים את התוכנית, כדי שהמשקלים הקלים לא יורידו אותה
-    notes.push("זה היה אימון קל לפי בדיקת הבוקר, ולכן לא שינינו את המשקלים לאימון הבא.");
+    notes.push(t("זה היה אימון קל לפי בדיקת הבוקר, ולכן לא שינינו את המשקלים לאימון הבא."));
   } else {
     const a = adapt(workout, sets, rpe);
     Object.assign(planWeights, a.weights);
@@ -364,8 +366,8 @@ export function saveWorkout(workout: ProgramWorkout, sets: SetLog[], rpe: number
       deloadLeft = goal;
       notes.push(
         twoHard
-          ? "שני אימונים ברצף ב-RPE 9 ומעלה, ולכן האימונים הבאים יהיו שבוע הורדת עומס."
-          : "עברו כמה שבועות של התקדמות, ולכן האימונים הבאים יהיו שבוע הורדת עומס.",
+          ? t("שני אימונים ברצף ב-RPE 9 ומעלה, ולכן האימונים הבאים יהיו שבוע הורדת עומס.")
+          : t("עברו כמה שבועות של התקדמות, ולכן האימונים הבאים יהיו שבוע הורדת עומס."),
       );
     }
   }
@@ -501,7 +503,7 @@ export function exportJson(): string {
 
 export type DayStatus = "done" | "rest" | "today" | "planned" | "optional";
 
-const DAY_NAMES = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
+const DAY_NAMES = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"]; // i18n-key
 
 export function weekStrip(s: State, now = new Date()): { day: string; status: DayStatus }[] {
   const start = startOfWeek(now);
@@ -513,7 +515,7 @@ export function weekStrip(s: State, now = new Date()): { day: string; status: Da
     else if (sameDay(d, now)) status = "today";
     else if (d < startOfDay(now)) status = "rest";
     else status = (TRAIN_DAYS[goalOf(s)] ?? []).includes(i) ? "planned" : i === 6 ? "optional" : "rest";
-    return { day, status };
+    return { day: t(day), status };
   });
 }
 
@@ -548,7 +550,7 @@ export function weeklyVolume(s: State, now = new Date()): { label: string; value
   return Array.from({ length: 8 }, (_, i) => {
     const ws = new Date(thisWeek.getFullYear(), thisWeek.getMonth(), thisWeek.getDate() - (7 - i) * 7);
     const kg = workoutsInWeek(s, ws).reduce((sum, w) => sum + w.volumeKg, 0);
-    return { label: `ש${i + 1}`, value: kg / 1000 };
+    return { label: t("ש{n}", { n: i + 1 }), value: kg / 1000 };
   });
 }
 
@@ -576,8 +578,8 @@ export function personalRecords(s: State, now = new Date()): RecordRow[] {
     if (best) {
       const ageDays = (now.getTime() - new Date(best.date).getTime()) / DAY;
       rows.push({
-        name: ex.name,
-        value: `${best.weight} ק״ג × ${best.reps}`,
+        name: t(ex.name),
+        value: t("{w} ק״ג × {r}", { w: best.weight, r: best.reps }),
         date: relativeDate(best.date, now),
         isNew: ageDays < 7,
         weight: best.weight,
@@ -651,7 +653,7 @@ export function categorySets(s: State, now = new Date()): { id: string; name: st
     if (new Date(w.date).getTime() < since) continue;
     for (const set of w.sets) {
       const cat = categoryOfMuscle(findExercise(set.ex)?.muscle ?? "");
-      if (cat) counts.set(cat.id, { name: cat.name, sets: (counts.get(cat.id)?.sets ?? 0) + 1 });
+      if (cat) counts.set(cat.id, { name: t(cat.name), sets: (counts.get(cat.id)?.sets ?? 0) + 1 });
     }
   }
   return [...counts.entries()].map(([id, v]) => ({ id, ...v })).sort((a, b) => b.sets - a.sets);

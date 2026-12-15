@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 interface RingProps {
   value: number;
   size?: number;
@@ -75,7 +76,7 @@ export function BarChart({ data, unit, height = 150 }: BarChartProps) {
       viewBox={`0 0 ${width} ${height}`}
       width="100%"
       role="img"
-      aria-label={`נפח אימון שבועי ב${unit}`}
+      aria-label={t("נפח אימון שבועי ({unit})", { unit })}
       direction="ltr"
     >
       <line x1={0} x2={width} y1={height - pad.bottom} y2={height - pad.bottom} className="axis" />

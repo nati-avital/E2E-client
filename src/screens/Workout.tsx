@@ -6,6 +6,8 @@ import { clearDraft, loadDraft, saveDraft } from "../draft";
 import type { Exercise } from "../data";
 import { useG } from "../gender";
 import { CheckIcon, MinusIcon, PlusIcon, SkipIcon, SparkIcon, XIcon } from "../components/Icons";
+import { t } from "../i18n";
+import { workoutTitle } from "../labels";
 
 type Phase = "set" | "rest" | "rpe" | "summary";
 
@@ -17,6 +19,7 @@ function restSeconds(): number {
 
 const LARGE_KEY = "e2e:large-text";
 
+// i18n-key
 const rpeScale = [
   { value: 5, label: "קל" },
   { value: 6, label: "נוח" },
@@ -169,14 +172,14 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
   const progress = Math.round((doneSets / totalSets) * 100);
 
   return (
-    <div className={`workout${large ? " workout--large" : ""}`} role="dialog" aria-label="נגן אימון">
+    <div className={`workout${large ? " workout--large" : ""}`} role="dialog" aria-label={t("נגן אימון")}>
       <header className="workout-top">
-        <button className="icon-btn" onClick={requestClose} aria-label="סגירת האימון">
+        <button className="icon-btn" onClick={requestClose} aria-label={t("סגירת האימון")}>
           <XIcon size={20} />
         </button>
         <div className="workout-top-title">
-          <span className="small muted">{workout.title}</span>
-          <div className="progress" aria-label={`התקדמות ${progress}%`}>
+          <span className="small muted">{workoutTitle(workout.title)}</span>
+          <div className="progress" aria-label={t("התקדמות {n}%", { n: progress })}>
             <div className="progress-fill" style={{ width: `${progress}%` }} />
           </div>
         </div>
@@ -184,7 +187,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
           className={`icon-btn text-size-btn ${large ? "is-on" : ""}`}
           onClick={toggleLarge}
           aria-pressed={large}
-          aria-label="טקסט גדול באימון"
+          aria-label={t("טקסט גדול באימון")}
         >
           A+
         </button>
@@ -204,50 +207,50 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
           </div>
           {resumed && (
             <div className="resume-note" role="status">
-              <span>המשכנו מאימון שלא הסתיים ({doneSets} סטים כבר תועדו).</span>
+              <span>{t("המשכנו מאימון שלא הסתיים ({n} סטים כבר תועדו).", { n: doneSets })}</span>
               <button className="btn btn-ghost" onClick={restart}>
-                התחלה מחדש
+                {t("התחלה מחדש")}
               </button>
             </div>
           )}
           <p className="eyebrow">
-            תרגיל {exIndex + 1} מתוך {exercises.length} · {allMuscles.find((m) => m.id === ex.muscle)?.name ?? ex.muscle}
+            {t("תרגיל {i} מתוך {total}", { i: exIndex + 1, total: exercises.length })} · {t(allMuscles.find((m) => m.id === ex.muscle)?.name ?? ex.muscle)}
           </p>
-          <h2 className="exercise-name">{ex.name}</h2>
+          <h2 className="exercise-name">{t(ex.name)}</h2>
           <a
             className="demo-link"
-            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${ex.name} הדגמה`)}`}
+            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${t(ex.name)} ${t("הדגמה")}`)}`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            צפייה בהדגמה (נפתח ביוטיוב)
+            {t("צפייה בהדגמה (נפתח ביוטיוב)")}
           </a>
           <p className="set-label">
-            סט {setIndex + 1} מתוך {ex.sets}
+            {t("סט {i} מתוך {total}", { i: setIndex + 1, total: ex.sets })}
           </p>
 
           <div className="steppers">
             {ex.unit === "ק״ג" && (
               <div className="stepper">
-                <span className="stepper-label">משקל (ק״ג)</span>
+                <span className="stepper-label">{t("משקל (ק״ג)")}</span>
                 <div className="stepper-row">
-                  <button className="icon-btn" onClick={() => adjust("w", -2.5)} aria-label="הפחתת משקל">
+                  <button className="icon-btn" onClick={() => adjust("w", -2.5)} aria-label={t("הפחתת משקל")}>
                     <MinusIcon size={18} />
                   </button>
                   <span className="stepper-value">{weights[exIndex]}</span>
-                  <button className="icon-btn" onClick={() => adjust("w", 2.5)} aria-label="הוספת משקל">
+                  <button className="icon-btn" onClick={() => adjust("w", 2.5)} aria-label={t("הוספת משקל")}>
                     <PlusIcon size={18} />
                   </button>
                 </div>
               </div>
             )}
             <div className="stepper">
-              <span className="stepper-label">{ex.unit === "שניות" ? "שניות" : "חזרות"}</span>
+              <span className="stepper-label">{ex.unit === "שניות" ? t("שניות") : t("חזרות")}</span>
               <div className="stepper-row">
                 <button
                   className="icon-btn"
                   onClick={() => adjust("r", ex.unit === "שניות" ? -5 : -1)}
-                  aria-label="הפחתה"
+                  aria-label={t("הפחתה")}
                 >
                   <MinusIcon size={18} />
                 </button>
@@ -255,7 +258,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
                 <button
                   className="icon-btn"
                   onClick={() => adjust("r", ex.unit === "שניות" ? 5 : 1)}
-                  aria-label="הוספה"
+                  aria-label={t("הוספה")}
                 >
                   <PlusIcon size={18} />
                 </button>
@@ -265,17 +268,17 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
 
           {ex.unit === "ק״ג" && weights[exIndex] === 0 && (
             <p className="muted small">
-              עוד לא תיעדת את התרגיל הזה. {g("התחילי", "התחל", "התחילו")} במשקל שמאפשר לסיים את כל החזרות ולהשאיר עוד 2 חזרות בכוח.
+              {t("עוד לא תיעדת את התרגיל הזה. {verb} במשקל שמאפשר לסיים את כל החזרות ולהשאיר עוד 2 חזרות בכוח.", { verb: g("התחילי", "התחל", "התחילו") })}
             </p>
           )}
           {ex.unit === "ק״ג" && weights[exIndex] > 0 && !hasWeightHistory(ex.id) && weights[exIndex] === suggestedWeight(ex) && (
             <p className="muted small">
-              הצענו {weights[exIndex]} ק״ג לפי משקל הגוף והרמה שלך. זו נקודת פתיחה בלבד: אם קל או כבד מדי, {g("שני", "שנה", "שנו")} אותו עם הכפתורים.
-              {" "}במשקולות יד זה המשקל של כל משקולת.
+              {t("הצענו {w} ק״ג לפי משקל הגוף והרמה שלך. זו נקודת פתיחה בלבד: אם קל או כבד מדי, {verb} אותו עם הכפתורים.", { w: weights[exIndex], verb: g("שני", "שנה", "שנו") })}{" "}
+              {t("במשקולות יד זה המשקל של כל משקולת.")}
             </p>
           )}
           <p className="tip">
-            <SparkIcon size={16} /> {ex.tip}
+            <SparkIcon size={16} /> {t(ex.tip)}
           </p>
 
           {swapMsg && (
@@ -285,7 +288,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
           )}
           <div className="cta-bar">
             <button className="btn btn-primary btn-block btn-lg" onClick={completeSet}>
-              <CheckIcon size={20} /> סיימתי את הסט
+              <CheckIcon size={20} /> {t("סיימתי את הסט")}
             </button>
           </div>
           <div className="workout-actions">
@@ -294,24 +297,24 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
               onClick={() => {
                 const next = swapExercise(ex.id, exercises.map((e) => e.id));
                 if (!next) {
-                  setSwapMsg("אין תרגיל חלופי מתאים לשריר הזה בציוד ובמגבלות שלך.");
+                  setSwapMsg(t("אין תרגיל חלופי מתאים לשריר הזה בציוד ובמגבלות שלך."));
                   return;
                 }
                 const prepared = prepareWorkout({ ...workout, exercises: [next] }).exercises[0];
                 setExercises((list) => list.map((e, i) => (i === exIndex ? prepared : e)));
                 setWeights((w) => w.map((v, i) => (i === exIndex ? plannedWeight(prepared.id, suggestedWeight(prepared)) : v)));
                 setReps((r) => r.map((v, i) => (i === exIndex ? prepared.reps : v)));
-                setSwapMsg(`הוחלף ל${prepared.name}. ההחלפה נשמרת לאימונים הבאים.`);
+                setSwapMsg(t("הוחלף ל{name}. ההחלפה נשמרת לאימונים הבאים.", { name: t(prepared.name) }));
               }}
             >
-              החלפת תרגיל
+              {t("החלפת תרגיל")}
             </button>
             <button className="btn btn-ghost" onClick={skipExercise}>
-              <SkipIcon size={16} className="flip" /> דלג על התרגיל
+              <SkipIcon size={16} className="flip" /> {t("דלג על התרגיל")}
             </button>
             {log.length > 0 && (
               <button className="btn btn-ghost" onClick={undoLastSet}>
-                ביטול הסט האחרון
+                {t("ביטול הסט האחרון")}
               </button>
             )}
           </div>
@@ -320,19 +323,19 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
 
       {phase === "rest" && (
         <div className="workout-body rest">
-          <p className="eyebrow">מנוחה</p>
+          <p className="eyebrow">{t("מנוחה")}</p>
           <div className="rest-timer" aria-live="polite">
             {Math.floor(rest / 60)}:{String(rest % 60).padStart(2, "0")}
           </div>
           <p className="muted">
-            הבא: {ex.name} · סט {setIndex + 1} מתוך {ex.sets}
+            {t("הבא: {name}", { name: t(ex.name) })} · {t("סט {i} מתוך {total}", { i: setIndex + 1, total: ex.sets })}
           </p>
           <div className="rest-actions">
             <button className="btn btn-secondary" onClick={() => setRestEnd((t) => t + 15000)}>
-              +15 שניות
+              {t("+15 שניות")}
             </button>
             <button className="btn btn-primary" onClick={() => setPhase("set")}>
-              דלג על המנוחה
+              {t("דלג על המנוחה")}
             </button>
           </div>
         </div>
@@ -340,9 +343,9 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
 
       {phase === "rpe" && (
         <div className="workout-body">
-          <p className="eyebrow">כל הכבוד! סיימת את כל הסטים</p>
-          <h2 className="exercise-name">כמה קשה היה האימון?</h2>
-          <p className="muted small">הדירוג (RPE) קובע איך נתאים את האימון הבא.</p>
+          <p className="eyebrow">{t("כל הכבוד! סיימת את כל הסטים")}</p>
+          <h2 className="exercise-name">{t("כמה קשה היה האימון?")}</h2>
+          <p className="muted small">{t("הדירוג (RPE) קובע איך נתאים את האימון הבא.")}</p>
           <div className="rpe-grid">
             {rpeScale.map((r) => (
               <button
@@ -352,7 +355,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
                 onClick={() => setRpe(r.value)}
               >
                 <strong>{r.value}</strong>
-                <span>{r.label}</span>
+                <span>{t(r.label)}</span>
               </button>
             ))}
           </div>
@@ -373,7 +376,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
               onComplete();
             }}
           >
-            סיום ושמירה
+            {t("סיום ושמירה")}
           </button>
         </div>
       )}
@@ -383,15 +386,15 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
           <div className="summary-badge">
             <CheckIcon size={34} />
           </div>
-          <h2 className="exercise-name">האימון נשמר</h2>
+          <h2 className="exercise-name">{t("האימון נשמר")}</h2>
           <div className="summary-stats">
             <div>
               <strong>{doneSets}</strong>
-              <span>סטים</span>
+              <span>{t("סטים")}</span>
             </div>
             <div>
               <strong>{(volume / 1000).toFixed(1)}</strong>
-              <span>טון נפח</span>
+              <span>{t("טון נפח")}</span>
             </div>
             <div>
               <strong>{rpe}</strong>
@@ -400,10 +403,10 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
           </div>
           <section className="card adjust-card">
             <p className="eyebrow">
-              <SparkIcon size={15} /> התוכנית עודכנה
+              <SparkIcon size={15} /> {t("התוכנית עודכנה")}
             </p>
             {summaryNotes.length === 0 ? (
-              <p className="muted small">אין שינוי באימון הבא. נמשיך מאותה נקודה.</p>
+              <p className="muted small">{t("אין שינוי באימון הבא. נמשיך מאותה נקודה.")}</p>
             ) : (
               <ul>
                 {summaryNotes.map((a) => (
@@ -412,9 +415,9 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
               </ul>
             )}
           </section>
-          <p className="muted small">האימון נשמר במכשיר הזה, ומסתנכרן לענן אם התחברת.</p>
+          <p className="muted small">{t("האימון נשמר במכשיר הזה, ומסתנכרן לענן אם התחברת.")}</p>
           <button className="btn btn-primary btn-block btn-lg" onClick={onClose}>
-            חזרה למסך הבית
+            {t("חזרה למסך הבית")}
           </button>
         </div>
       )}

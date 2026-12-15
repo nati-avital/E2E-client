@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { addCheckin, isLightToday, readinessToday, setLightToday, todayCheckin, useStore } from "../store";
+import { t } from "../i18n";
 
 const ENERGY = [
-  { v: 1, label: "נמוכה מאוד" },
-  { v: 2, label: "נמוכה" },
-  { v: 3, label: "רגילה" },
-  { v: 4, label: "טובה" },
-  { v: 5, label: "מעולה" },
+  { v: 1, label: "נמוכה מאוד" }, // i18n-key
+  { v: 2, label: "נמוכה" }, // i18n-key
+  { v: 3, label: "רגילה" }, // i18n-key
+  { v: 4, label: "טובה" }, // i18n-key
+  { v: 5, label: "מעולה" }, // i18n-key
 ];
 
 const num = (s: string): number | undefined => {
@@ -30,28 +31,28 @@ export default function CheckinCard() {
     const light = isLightToday(store);
     return (
       <section className="card checkin">
-        <p className="eyebrow">בדיקת בוקר</p>
+        <p className="eyebrow">{t("בדיקת בוקר")}</p>
         <p className="checkin-line">
-          {today.sleepH !== undefined && <span>שינה {today.sleepH} ש׳</span>}
-          {today.energy !== undefined && <span>אנרגיה {ENERGY[today.energy - 1].label}</span>}
-          {today.restingHr !== undefined && <span>דופק מנוחה {today.restingHr}</span>}
+          {today.sleepH !== undefined && <span>{t("שינה {h} ש׳", { h: today.sleepH })}</span>}
+          {today.energy !== undefined && <span>{t("אנרגיה: {level}", { level: t(ENERGY[today.energy - 1].label) })}</span>}
+          {today.restingHr !== undefined && <span>{t("דופק מנוחה {hr}", { hr: today.restingHr })}</span>}
           {today.hrv !== undefined && <span>HRV {today.hrv}</span>}
         </p>
         {r.light ? (
           <div className="checkin-advice" role="status">
-            <strong>מומלץ אימון קל היום.</strong>
+            <strong>{t("מומלץ אימון קל היום.")}</strong>
             <ul>
               {r.reasons.map((x) => (
                 <li key={x}>{x}</li>
               ))}
             </ul>
-            <p className="muted small">אימון קל = משקלים קלים ב-10% וסט אחד פחות בכל תרגיל, בלי שינוי בתוכנית. זו המלצה כללית ולא הערכה רפואית.</p>
+            <p className="muted small">{t("אימון קל = משקלים קלים ב-10% וסט אחד פחות בכל תרגיל, בלי שינוי בתוכנית. זו המלצה כללית ולא הערכה רפואית.")}</p>
             <button className={`btn ${light ? "btn-secondary" : "btn-primary"} btn-block`} onClick={() => setLightToday(!light)}>
-              {light ? "חזרה לאימון רגיל" : "אימון קל היום"}
+              {light ? t("חזרה לאימון רגיל") : t("אימון קל היום")}
             </button>
           </div>
         ) : (
-          <p className="muted small">הכול נראה רגיל, אפשר להתאמן לפי התוכנית.</p>
+          <p className="muted small">{t("הכול נראה רגיל, אפשר להתאמן לפי התוכנית.")}</p>
         )}
         <button
           className="btn btn-ghost"
@@ -63,7 +64,7 @@ export default function CheckinCard() {
             setEditing(true);
           }}
         >
-          עדכון
+          {t("עדכון")}
         </button>
       </section>
     );
@@ -71,15 +72,15 @@ export default function CheckinCard() {
 
   return (
     <section className="card checkin">
-      <p className="eyebrow">בדיקת בוקר</p>
-      <p className="muted small">כמה נתונים אופציונליים, כדי שנציע אימון קל כשצריך. הכול נשאר אצלך, ומסתנכרן רק אם התחברת.</p>
+      <p className="eyebrow">{t("בדיקת בוקר")}</p>
+      <p className="muted small">{t("כמה נתונים אופציונליים, כדי שנציע אימון קל כשצריך. הכול נשאר אצלך, ומסתנכרן רק אם התחברת.")}</p>
       <form
         className="checkin-form"
         onSubmit={(e) => {
           e.preventDefault();
           const ok = addCheckin({ sleepH: num(sleep), restingHr: num(hr), hrv: num(hrv), energy });
           if (!ok) {
-            setError("יש למלא לפחות נתון אחד, בטווח הגיוני (שינה עד 16 שעות, דופק מנוחה 30–140, אנרגיה 1–5).");
+            setError(t("יש למלא לפחות נתון אחד, בטווח הגיוני (שינה עד 16 שעות, דופק מנוחה 30–140, אנרגיה 1–5)."));
             return;
           }
           setError(null);
@@ -87,26 +88,26 @@ export default function CheckinCard() {
         }}
       >
         <label className="field">
-          <span>כמה שעות ישנת?</span>
-          <input className="weight-input" inputMode="decimal" placeholder="לדוגמה 7.5" value={sleep} onChange={(e) => setSleep(e.target.value)} />
+          <span>{t("כמה שעות ישנת?")}</span>
+          <input className="weight-input" inputMode="decimal" placeholder={t("לדוגמה 7.5")} value={sleep} onChange={(e) => setSleep(e.target.value)} />
         </label>
         <div className="field">
-          <span>איך האנרגיה?</span>
-          <div className="chips" role="group" aria-label="אנרגיה">
+          <span>{t("איך האנרגיה?")}</span>
+          <div className="chips" role="group" aria-label={t("אנרגיה")}>
             {ENERGY.map((x) => (
               <button type="button" key={x.v} className={`muscle-chip ${energy === x.v ? "is-on" : ""}`} aria-pressed={energy === x.v} onClick={() => setEnergy(energy === x.v ? undefined : x.v)}>
-                {x.label}
+                {t(x.label)}
               </button>
             ))}
           </div>
         </div>
         <label className="field">
-          <span>דופק מנוחה (אם יש לך)</span>
-          <input className="weight-input" inputMode="numeric" placeholder="לדוגמה 58" value={hr} onChange={(e) => setHr(e.target.value)} />
+          <span>{t("דופק מנוחה (אם יש לך)")}</span>
+          <input className="weight-input" inputMode="numeric" placeholder={t("לדוגמה 58")} value={hr} onChange={(e) => setHr(e.target.value)} />
         </label>
         <label className="field">
-          <span>HRV (אם יש לך שעון)</span>
-          <input className="weight-input" inputMode="numeric" placeholder="לדוגמה 48" value={hrv} onChange={(e) => setHrv(e.target.value)} />
+          <span>{t("HRV (אם יש לך שעון)")}</span>
+          <input className="weight-input" inputMode="numeric" placeholder={t("לדוגמה 48")} value={hrv} onChange={(e) => setHrv(e.target.value)} />
         </label>
         {error && (
           <p className="small field-error" role="alert">
@@ -114,7 +115,7 @@ export default function CheckinCard() {
           </p>
         )}
         <button className="btn btn-primary btn-block" type="submit">
-          שמירה
+          {t("שמירה")}
         </button>
       </form>
     </section>

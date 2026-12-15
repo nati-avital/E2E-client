@@ -1,12 +1,14 @@
 import { useState, type CSSProperties } from "react";
+import LanguageSwitch from "../components/LanguageSwitch";
 import Runner from "../components/Runner";
 import { setWelcomed } from "../store";
 import { signInWithEmail, signInWithGoogle, syncEnabled } from "../sync";
+import { t } from "../i18n";
 
 const points = [
-  "תוכנית אימונים אישית לפי השרירים, הציוד והזמן שלך",
-  "אחרי כל אימון התוכנית מתעדכנת, עם הסבר קצר לכל שינוי",
-  "כל ההתקדמות שלך במקום אחד, גם בין מכשירים",
+  "תוכנית אימונים אישית לפי השרירים, הציוד והזמן שלך", // i18n-key
+  "אחרי כל אימון התוכנית מתעדכנת, עם הסבר קצר לכל שינוי", // i18n-key
+  "כל ההתקדמות שלך במקום אחד, גם בין מכשירים", // i18n-key
 ];
 
 function GoogleLogo() {
@@ -28,6 +30,7 @@ export default function Welcome() {
   return (
     <div className="welcome" role="main">
       <div className="welcome-top">
+        <LanguageSwitch />
         <div className="welcome-hero" aria-hidden>
           <span className="hero-glow" />
           <span className="hero-ring" />
@@ -35,15 +38,15 @@ export default function Welcome() {
           <Runner hero />
         </div>
         <h1 className="welcome-title reveal" style={{ "--i": 1 } as CSSProperties}>
-          ברוכים הבאים ל-<span className="welcome-brand">E2E</span>
+          {t("ברוכים הבאים ל-")}<span className="welcome-brand">E2E</span>
         </h1>
         <p className="muted reveal" style={{ "--i": 2 } as CSSProperties}>
-          מאמן הכושר האישי שלך, שמתאים את האימון הבא למה שעשית.
+          {t("מאמן הכושר האישי שלך, שמתאים את האימון הבא למה שעשית.")}
         </p>
         <ul className="welcome-points">
           {points.map((p, i) => (
             <li key={p} className="reveal" style={{ "--i": 3 + i } as CSSProperties}>
-              {p}
+              {t(p)}
             </li>
           ))}
         </ul>
@@ -59,7 +62,7 @@ export default function Welcome() {
                 if (err) setMsg(err);
               }}
             >
-              <GoogleLogo /> התחברות עם Google
+              <GoogleLogo /> {t("התחברות עם Google")}
             </button>
 
             {emailOpen ? (
@@ -68,7 +71,7 @@ export default function Welcome() {
                 onSubmit={async (e) => {
                   e.preventDefault();
                   const err = await signInWithEmail(email.trim());
-                  setMsg(err ?? "שלחנו קישור כניסה למייל. פתחו אותו במכשיר הזה.");
+                  setMsg(err ?? t("שלחנו קישור כניסה למייל. פתחו אותו במכשיר הזה."));
                 }}
               >
                 <input
@@ -76,18 +79,18 @@ export default function Welcome() {
                   type="email"
                   required
                   dir="ltr"
-                  placeholder="אימייל"
-                  aria-label="אימייל"
+                  placeholder={t("אימייל")}
+                  aria-label={t("אימייל")}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
                 <button className="btn btn-secondary" type="submit">
-                  שליחה
+                  {t("שליחה")}
                 </button>
               </form>
             ) : (
               <button className="btn btn-secondary btn-block" onClick={() => setEmailOpen(true)}>
-                התחברות עם אימייל
+                {t("התחברות עם אימייל")}
               </button>
             )}
           </>
@@ -98,10 +101,10 @@ export default function Welcome() {
           </p>
         )}
         <button className="btn btn-ghost btn-block" onClick={setWelcomed}>
-          {syncEnabled ? "להמשיך בלי חשבון" : "בואו נתחיל"}
+          {syncEnabled ? t("להמשיך בלי חשבון") : t("בואו נתחיל")}
         </button>
         <p className="muted small center">
-          האפליקציה אינה מכשיר רפואי. בהתחברות ההתקדמות נשמרת בענן ומסתנכרנת בין מכשירים.
+          {t("האפליקציה אינה מכשיר רפואי. בהתחברות ההתקדמות נשמרת בענן ומסתנכרנת בין מכשירים.")}
         </p>
       </div>
     </div>

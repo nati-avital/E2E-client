@@ -1,4 +1,5 @@
 import { useReady } from "../hooks";
+import { t } from "../i18n";
 
 export interface RingSpec {
   /** 0..1 */
@@ -12,7 +13,7 @@ export default function ActivityRings({ rings, size = 150 }: { rings: RingSpec[]
   const stroke = 11;
   const gap = 4;
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label="טבעות פעילות שבועיות" className="activity-rings">
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={t("טבעות פעילות שבועיות")} className="activity-rings">
       {rings.map((r, i) => {
         const radius = size / 2 - stroke / 2 - i * (stroke + gap);
         const c = 2 * Math.PI * radius;
