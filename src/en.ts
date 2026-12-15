@@ -553,4 +553,5 @@ export const en: Record<string, string> = {
   "סגול": "Violet",
   "מנטה": "Mint",
   "שמיים": "Sky",
+  "הכניסה עם Google עדיין לא הופעלה בשרת. אפשר להתחבר עם אימייל או להמשיך בלי חשבון.": "Google sign-in is not enabled on the server yet. You can sign in with email or continue without an account.",
 };

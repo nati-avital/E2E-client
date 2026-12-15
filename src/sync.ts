@@ -110,6 +110,9 @@ export async function signInWithGoogle(): Promise<string | null> {
     provider: "google",
     options: { redirectTo: window.location.origin + window.location.pathname },
   });
+  if (error && /provider is not enabled|Unsupported provider/i.test(error.message)) {
+    return t("הכניסה עם Google עדיין לא הופעלה בשרת. אפשר להתחבר עם אימייל או להמשיך בלי חשבון.");
+  }
   return error ? error.message : null;
 }
 
