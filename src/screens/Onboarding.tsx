@@ -1,51 +1,24 @@
 import { useState, type ReactNode } from "react";
-import { BALANCED_MUSCLES, allMuscles, buildProgram, type Equip, type Goal, type Level, type Limit } from "../data";
+import { BALANCED_MUSCLES, buildProgram, type Level, type Limit } from "../data";
 import BodyMap from "../components/BodyMap";
-import { CheckIcon, XIcon } from "../components/Icons";
-import { ADDRESS_OPTIONS, pick } from "../gender";
+import { XIcon } from "../components/Icons";
+import { pick } from "../gender";
 import { getLang } from "../i18n";
 import { programName } from "../labels";
 import { addBodyWeight, planOptions, setupPlan, useStore, type Profile } from "../store";
 import { t } from "../i18n";
 import TimeStep from "../components/TimeStep";
+import { AddressStep, BodyStep, EquipmentStep, GoalStep, LevelStep, LimitsStep, SelectedChips } from "../components/WizardSteps";
 
 interface Props {
   /** כשמעדכנים שאלון קיים אפשר לסגור */
   onClose?: () => void;
 }
 
-const goals: { id: Goal; title: string; sub: string }[] = [
-  { id: "muscle", title: "לבנות שריר וצורה", sub: "בין 8 ל-12 חזרות, נפח אימון גבוה" }, // i18n-key
-  { id: "strength", title: "להתחזק", sub: "פחות חזרות ומשקלים כבדים יותר" }, // i18n-key
-  { id: "health", title: "תנועתיות ובריאות כללית", sub: "יותר חזרות, עומס מתון" }, // i18n-key
-];
-const equipments: { id: Equip; title: string; sub: string }[] = [
-  { id: "none", title: "ללא ציוד", sub: "רק משקל הגוף" }, // i18n-key
-  { id: "home", title: "בבית עם ציוד בסיסי", sub: "משקולות יד, גומיות, מתח" }, // i18n-key
-  { id: "gym", title: "חדר כושר", sub: "מוטות, כבלים ומכונות" }, // i18n-key
-];
-const limitOptions: { id: Limit; title: string }[] = [
-  { id: "knees", title: "ברכיים" }, // i18n-key
-  { id: "back", title: "גב" }, // i18n-key
-  { id: "shoulders", title: "כתפיים" }, // i18n-key
-];
-
 const parseNum = (v: string): number => parseFloat(v.replace(",", "."));
 const heightOk = (v: string) => v.trim() === "" || (parseNum(v) >= 100 && parseNum(v) <= 250);
 const weightOk = (v: string) => v.trim() === "" || (parseNum(v) >= 25 && parseNum(v) <= 300);
 const STEPS = 7;
-
-function Choice({ on, onClick, title, sub }: { on: boolean; onClick: () => void; title: string; sub?: string }) {
-  return (
-    <button className={`choice ${on ? "is-on" : ""}`} aria-pressed={on} onClick={onClick}>
-      <span className="choice-text">
-        <strong>{title}</strong>
-        {sub && <span className="small">{sub}</span>}
-      </span>
-      {on && <CheckIcon size={18} />}
-    </button>
-  );
-}
 
 function Step({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
@@ -108,11 +81,10 @@ export default function Onboarding({ onClose }: Props) {
       </header>
 
       <div className="picker-body">
+        <div key={step} className="step-in">
         {step === 0 && (
           <Step title={t("איך לפנות אליך?")} hint={t("נשתמש בזה בכל הטקסטים באפליקציה. אפשר לשנות בכל רגע בפרופיל.")}>
-            {ADDRESS_OPTIONS.map((o) => (
-              <Choice key={o.id} on={p.address === o.id} onClick={() => setP({ ...p, address: o.id })} title={t(o.title)} sub={t(o.example)} />
-            ))}
+            <AddressStep value={p.address} onChange={(a) => setP({ ...p, address: a })} />
           </Step>
         )}
 
@@ -126,21 +98,20 @@ export default function Onboarding({ onClose }: Props) {
               value={p.name}
               onChange={(e) => setP({ ...p, name: e.target.value })}
             />
-            {goals.map((g) => (
-              <Choice key={g.id} on={p.goal === g.id} onClick={() => setP({ ...p, goal: g.id })} title={t(g.title)} sub={t(g.sub)} />
-            ))}
+            <GoalStep value={p.goal} onChange={(goal) => setP({ ...p, goal })} />
           </Step>
         )}
 
         {step === 2 && (
           <Step title={t("רמה וציוד")} hint={t("התוכנית תכלול רק תרגילים שאפשר לבצע עם מה שיש לך.")}>
-            {levels.map((l) => (
-              <Choice key={l.id} on={p.level === l.id} onClick={() => setP({ ...p, level: l.id })} title={l.title} sub={l.sub} />
-            ))}
+            <LevelStep
+              value={p.level}
+              onChange={(level) => setP({ ...p, level })}
+              titles={Object.fromEntries(levels.map((l) => [l.id, l.title])) as Record<Level, string>}
+              subs={Object.fromEntries(levels.map((l) => [l.id, l.sub])) as Record<Level, string>}
+            />
             <p className="eyebrow">{t("איפה מתאמנים?")}</p>
-            {equipments.map((e) => (
-              <Choice key={e.id} on={p.equipment === e.id} onClick={() => setP({ ...p, equipment: e.id })} title={t(e.title)} sub={t(e.sub)} />
-            ))}
+            <EquipmentStep value={p.equipment} onChange={(equipment) => setP({ ...p, equipment })} />
           </Step>
         )}
 
@@ -152,42 +123,13 @@ export default function Onboarding({ onClose }: Props) {
 
         {step === 4 && (
           <Step title={t("מדדי גוף")} hint={t("לא חובה. הגובה והמשקל נשמרים אצלך, והמשקל מתחיל את גרף ההתקדמות. אפשר לעדכן בכל רגע.")}>
-            <label className="field">
-              <span className="eyebrow">{t("גובה (ס״מ)")}</span>
-              <input
-                className="weight-input"
-                inputMode="decimal"
-                placeholder={t("למשל 170")}
-                aria-label={t("גובה בסנטימטרים")}
-                value={heightStr}
-                onChange={(e) => setHeightStr(e.target.value)}
-              />
-              {!heightOk(heightStr) && <span className="small field-error">{g("הזיני", "הזן", "הזינו")} {t("גובה בין 100 ל-250 ס״מ.")}</span>}
-            </label>
-            <label className="field">
-              <span className="eyebrow">{t("משקל (ק״ג)")}</span>
-              <input
-                className="weight-input"
-                inputMode="decimal"
-                placeholder={t("למשל 68.5")}
-                aria-label={t("משקל בקילוגרמים")}
-                value={weightStr}
-                onChange={(e) => setWeightStr(e.target.value)}
-              />
-              {!weightOk(weightStr) && <span className="small field-error">{g("הזיני", "הזן", "הזינו")} {t("משקל בין 25 ל-300 ק״ג.")}</span>}
-            </label>
+            <BodyStep heightStr={heightStr} weightStr={weightStr} onHeight={setHeightStr} onWeight={setWeightStr} />
           </Step>
         )}
 
         {step === 5 && (
           <Step title={t("מגבלות ובריאות")} hint={t("נימנע מתרגילים שעלולים להכביד על האזורים ש{verb}.", { verb: g("תסמני", "תסמן", "תסמנו") })}>
-            <div className="chips">
-              {limitOptions.map((l) => (
-                <button key={l.id} className={`muscle-chip ${p.limits.includes(l.id) ? "is-on" : ""}`} aria-pressed={p.limits.includes(l.id)} onClick={() => toggleLimit(l.id)}>
-                  {t(l.title)}
-                </button>
-              ))}
-            </div>
+            <LimitsStep value={p.limits} onToggle={toggleLimit} />
             <label className="consent">
               <input type="checkbox" checked={p.consent} onChange={(e) => setP({ ...p, consent: e.target.checked })} />
               <span className="small">
@@ -208,11 +150,7 @@ export default function Onboarding({ onClose }: Props) {
             <section className="card">
               <BodyMap selected={muscles} onToggle={toggleMuscle} />
             </section>
-            {muscles.length > 0 && (
-              <p className="muted small">
-                {t("נבחרו: {list}", { list: allMuscles.filter((m) => muscles.includes(m.id)).map((m) => t(m.name)).join(", ") })}
-              </p>
-            )}
+            <SelectedChips ids={muscles} onRemove={toggleMuscle} />
             {muscles.length > 0 && (
               <p className="muted small">
                 {preview.workouts.length ? t("{name}, כ-{n} דקות לאימון.", { name: programName(preview), n: preview.workouts[0].minutes }) : t("אין תרגילים מתאימים לציוד ולמגבלות שבחרת.")}
@@ -222,6 +160,7 @@ export default function Onboarding({ onClose }: Props) {
             )}
           </>
         )}
+        </div>
       </div>
 
       <footer className="picker-foot wizard-foot">

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { allMuscles, type ProgramWorkout } from "../data";
+import { allMuscles, restForGoal, type ProgramWorkout } from "../data";
 import { getState, hasWeightHistory, plannedWeight, prepareWorkout, saveWorkout, suggestedWeight, swapExercise } from "../store";
 import { haptic, useWakeLock } from "../hooks";
 import { clearDraft, loadDraft, saveDraft } from "../draft";
@@ -13,8 +13,7 @@ type Phase = "set" | "rest" | "rpe" | "summary";
 
 /** זמן מנוחה בין סטים לפי המטרה: כוח צריך התאוששות ארוכה יותר */
 function restSeconds(): number {
-  const goal = getState().profile.goal;
-  return goal === "strength" ? 90 : goal === "muscle" ? 60 : 45;
+  return restForGoal(getState().profile.goal);
 }
 
 const LARGE_KEY = "e2e:large-text";

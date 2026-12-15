@@ -246,6 +246,15 @@ export const BALANCED_MUSCLES = ["chest_mid", "lats", "midback", "delt_front", "
 
 const EQUIP_RANK: Record<Equip, number> = { none: 0, home: 1, gym: 2 };
 
+/** מנוחה בין סטים בשניות: כוח צריך התאוששות ארוכה יותר */
+export const restForGoal = (goal: Goal | ""): number => (goal === "strength" ? 90 : goal === "muscle" ? 60 : 45);
+
+/** כמה תרגילים בספרייה אפשר לבצע עם הציוד שנבחר (ובלי מגבלות) */
+export const countForEquipment = (equipment: Equip): number => library.filter((e) => EQUIP_RANK[e.req] <= EQUIP_RANK[equipment]).length;
+
+/** כמה תרגילים בספרייה נדלגים בגלל מגבלות שסומנו */
+export const countSkippedBy = (limits: Limit[]): number => library.filter((e) => (e.risk ?? []).some((r) => limits.includes(r))).length;
+
 export const isAllowed = (e: Exercise, o: PlanOptions): boolean =>
   EQUIP_RANK[e.req] <= EQUIP_RANK[o.equipment] && !(e.risk ?? []).some((r) => o.limits.includes(r));
 
