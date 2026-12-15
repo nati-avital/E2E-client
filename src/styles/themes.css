@@ -40,6 +40,158 @@
     var(--surface);
 }
 
+/* ---------- 0. זכוכית נוזלית (Liquid Glass): משטחים שקופים מטושטשים מעל רקע חי וצבעוני ---------- */
+.theme-glass {
+  --bg: #0a0a1f;
+  --bg-image:
+    radial-gradient(45% 30% at 55% 50%, rgba(70, 110, 255, 0.3), transparent 70%),
+    radial-gradient(55% 38% at 12% 8%, rgba(124, 92, 255, 0.62), transparent 70%),
+    radial-gradient(50% 36% at 92% 22%, rgba(0, 190, 255, 0.42), transparent 70%),
+    radial-gradient(60% 42% at 24% 84%, rgba(255, 82, 170, 0.42), transparent 70%),
+    radial-gradient(48% 34% at 96% 92%, rgba(70, 255, 200, 0.28), transparent 70%);
+  --surface: rgba(255, 255, 255, 0.09);
+  --surface-2: rgba(255, 255, 255, 0.13);
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.64);
+  --accent: #8ad0ff;
+  --accent-rgb: 138, 208, 255;
+  --accent-strong: #b5e2ff;
+  --accent-ink: #06203a;
+  --accent-soft: rgba(138, 208, 255, 0.2);
+  --border: rgba(255, 255, 255, 0.18);
+  --ring-track: rgba(255, 255, 255, 0.16);
+  --chart-muted: rgba(255, 255, 255, 0.2);
+  --success: #7ff0c8;
+  --success-soft: rgba(127, 240, 200, 0.18);
+  --danger: #ff8aa1;
+  --radius: 28px;
+  --radius-sm: 20px;
+  --btn-radius: 999px;
+  --card-border: 1px solid rgba(255, 255, 255, 0.2);
+  --btn-shadow: 0 10px 30px -10px rgba(138, 208, 255, 0.7);
+  --eyebrow: #b5e2ff;
+  --c2: #c4b5fd;
+  --c3: #ffb0c8;
+  --glass-blur: blur(24px) saturate(180%);
+  --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04) 38%, rgba(255, 255, 255, 0.02) 62%, rgba(255, 255, 255, 0.1));
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(255, 255, 255, 0.07), inset 1px 0 0 rgba(255, 255, 255, 0.1), inset -1px 0 0 rgba(255, 255, 255, 0.1);
+  --shadow: var(--glass-edge), 0 14px 40px -16px rgba(0, 0, 0, 0.6);
+  --tabbar-bg: rgba(255, 255, 255, 0.1);
+  --tabbar-radius: 999px;
+  --tabbar-border: 1px solid rgba(255, 255, 255, 0.22);
+  --shell: #0a0a1f;
+}
+
+/* הרקע החי: כתמי צבע שנעים לאט מאחורי הזכוכית */
+.theme-glass .app-bg {
+  inset: -18%;
+  background: var(--bg-image);
+  animation: glass-drift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes glass-drift {
+  0% {
+    transform: translate3d(-3%, -2%, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, 2%, 0) rotate(6deg) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-2%, 4%, 0) rotate(-5deg) scale(1.02);
+  }
+}
+
+/* כל משטח: טשטוש הרקע, ברק עדין בפינה, קצה מואר וצל רך */
+.theme-glass :is(.card, .btn-secondary, .icon-btn, .chip, .pill, .streak, .metric, .stepper, .rpe-option, .segmented,
+  .delta, .option, .choice, .consent, .stat-tile, .resume-note, .checkin-advice, .time-card, .wz-card, .wz-preview,
+  .wz-tile, .cal-detail, .range-switch, .hero-workout, .composer input, .bubble-coach, .exercise-media) {
+  background: var(--glass-sheen), var(--surface);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow);
+}
+.theme-glass .card,
+.theme-glass .workout-card {
+  background: var(--glass-sheen), var(--surface);
+}
+
+/* סרגל הלשוניות: כמוסת זכוכית צפה */
+.theme-glass .tabbar {
+  margin: 0 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 6px;
+  background: var(--glass-sheen), var(--tabbar-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+  box-shadow: var(--glass-edge), 0 18px 40px -14px rgba(0, 0, 0, 0.7);
+}
+.theme-glass .tab.is-active {
+  color: var(--accent-strong);
+}
+
+/* כפתור ראשי: זכוכית צבעונית עם ברק עליון */
+.theme-glass .btn-primary {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%), var(--accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(0, 40, 90, 0.25),
+    var(--btn-shadow);
+}
+.theme-glass .btn-secondary,
+.theme-glass .btn-ghost {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* פריטים נבחרים: זכוכית מוארת בגוון הראשי, עם מסגרת צבעונית */
+.theme-glass :is(.option.is-selected, .choice.is-on, .wz-card.is-on, .rpe-option.is-selected, .wz-tile.is-on) {
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.38), rgba(var(--accent-rgb), 0.12)), var(--surface);
+  border-color: rgba(var(--accent-rgb), 0.85);
+}
+.theme-glass :is(.cal-day.lvl-2, .range-switch .is-on) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 60%), var(--accent);
+  color: var(--accent-ink);
+}
+
+/* שכבות מסך מלא ומסך הפתיחה: אותו רקע צבעוני */
+.theme-glass .overlay,
+.theme-glass .picker,
+.theme-glass .welcome,
+.theme-glass .splash {
+  background: var(--bg-image), var(--bg);
+}
+.theme-glass .tabbar-fade,
+.theme-glass .rest {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* מי שביקשה פחות שקיפות, או דפדפן בלי תמיכה: משטחים אטומים וקריאים */
+@media (prefers-reduced-transparency: reduce) {
+  .theme-glass {
+    --surface: #1d2146;
+    --surface-2: #272c5a;
+    --tabbar-bg: #1d2146;
+  }
+  .theme-glass * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .theme-glass .app-bg {
+    animation: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .theme-glass {
+    --surface: #1d2146;
+    --surface-2: #272c5a;
+    --tabbar-bg: #1d2146;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-glass .app-bg {
+    animation: none;
+  }
+}
+
 /* ---------- 1. אנרגיה: כהה, ליים נאון (ברירת מחדל) ---------- */
 .theme-energy {
   --bg: #0b0d10;
@@ -325,4 +477,11 @@
 .theme-dot.is-on::before {
   border-color: var(--text);
   transform: scale(1.2);
+}
+
+.theme-glass .welcome {
+  scrollbar-width: none;
+}
+.theme-glass .welcome::-webkit-scrollbar {
+  display: none;
 }

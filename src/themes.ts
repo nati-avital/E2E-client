@@ -16,9 +16,10 @@ export interface ThemeInfo {
   c2: string;
 }
 
-/** סגול הוא ברירת המחדל; השאר זמינים מהבורר בפרופיל ובמסך הפתיחה */
+/** זכוכית נוזלית היא ברירת המחדל; השאר זמינים מהבורר בפרופיל ובמסך הפתיחה */
 // i18n-key
 export const THEMES: ThemeInfo[] = [
+  { id: "glass", name: "זכוכית נוזלית", dark: true, bg: "#0a0a1f", surface: "#2a2f55", accent: "#8ad0ff", c2: "#c4b5fd" },
   { id: "violet", name: "סגול", dark: true, bg: "#0d0a16", surface: "#171227", accent: "#a78bfa", c2: "#5eead4" },
   { id: "energy", name: "אנרגיה", dark: true, bg: "#0b0d10", surface: "#15181d", accent: "#c6ff3d", c2: "#38bdf8" },
   { id: "ocean", name: "אוקיינוס", dark: true, bg: "#07131a", surface: "#0e202b", accent: "#2dd4ee", c2: "#a78bfa" },
@@ -36,7 +37,7 @@ function initial(): string {
   } catch {
     /* אחסון חסום */
   }
-  return "violet";
+  return "glass";
 }
 
 let current = initial();

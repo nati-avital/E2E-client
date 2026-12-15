@@ -544,6 +544,7 @@ export const en: Record<string, string> = {
   "המשקל הגבוה בכל אימון ({n} אימונים)": "Top weight in each workout ({n} workouts)",
   "עד עכשיו התרגיל בוצע באימון אחד. אחרי עוד אימון יופיע כאן גרף התקדמות.": "So far this exercise was done in one workout. After another one a progress chart will appear here.",
   "עיצוב": "Design",
+  "זכוכית נוזלית": "Liquid Glass",
   "בחרו צבעים וסגנון. השינוי מיידי ונשמר במכשיר.": "Pick colors and a style. It changes instantly and is saved on this device.",
   "כהה": "Dark",
   "בהיר": "Light",
