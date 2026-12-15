@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { allMuscles, type ProgramWorkout } from "../data";
-import { getState, plannedWeight, prepareWorkout, saveWorkout, swapExercise } from "../store";
+import { getState, hasWeightHistory, plannedWeight, prepareWorkout, saveWorkout, suggestedWeight, swapExercise } from "../store";
 import { haptic, useWakeLock } from "../hooks";
 import { clearDraft, loadDraft, saveDraft } from "../draft";
 import type { Exercise } from "../data";
@@ -47,7 +47,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
   const [rest, setRest] = useState(0);
   const [large, setLarge] = useState(() => localStorage.getItem(LARGE_KEY) === "1");
   const [rpe, setRpe] = useState<number | null>(null);
-  const [weights, setWeights] = useState(() => draft?.weights ?? exercises.map((e) => plannedWeight(e.id, 0)));
+  const [weights, setWeights] = useState(() => draft?.weights ?? exercises.map((e) => plannedWeight(e.id, suggestedWeight(e))));
   const [reps, setReps] = useState(() => draft?.reps ?? exercises.map((e) => e.reps));
   const [log, setLog] = useState<{ ex: number; weight: number; reps: number }[]>(draft?.log ?? []);
 
@@ -80,7 +80,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
     setExIndex(0);
     setSetIndex(0);
     setLog([]);
-    setWeights(workout.exercises.map((e) => plannedWeight(e.id, 0)));
+    setWeights(workout.exercises.map((e) => plannedWeight(e.id, suggestedWeight(e))));
     setReps(workout.exercises.map((e) => e.reps));
     setRpe(null);
     setPhase("set");
@@ -214,6 +214,14 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
             תרגיל {exIndex + 1} מתוך {exercises.length} · {allMuscles.find((m) => m.id === ex.muscle)?.name ?? ex.muscle}
           </p>
           <h2 className="exercise-name">{ex.name}</h2>
+          <a
+            className="demo-link"
+            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${ex.name} הדגמה`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            צפייה בהדגמה (נפתח ביוטיוב)
+          </a>
           <p className="set-label">
             סט {setIndex + 1} מתוך {ex.sets}
           </p>
@@ -260,6 +268,12 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
               עוד לא תיעדת את התרגיל הזה. {g("התחילי", "התחל", "התחילו")} במשקל שמאפשר לסיים את כל החזרות ולהשאיר עוד 2 חזרות בכוח.
             </p>
           )}
+          {ex.unit === "ק״ג" && weights[exIndex] > 0 && !hasWeightHistory(ex.id) && weights[exIndex] === suggestedWeight(ex) && (
+            <p className="muted small">
+              הצענו {weights[exIndex]} ק״ג לפי משקל הגוף והרמה שלך. זו נקודת פתיחה בלבד: אם קל או כבד מדי, {g("שני", "שנה", "שנו")} אותו עם הכפתורים.
+              {" "}במשקולות יד זה המשקל של כל משקולת.
+            </p>
+          )}
           <p className="tip">
             <SparkIcon size={16} /> {ex.tip}
           </p>
@@ -285,7 +299,7 @@ export default function Workout({ workout, onClose, onComplete }: Props) {
                 }
                 const prepared = prepareWorkout({ ...workout, exercises: [next] }).exercises[0];
                 setExercises((list) => list.map((e, i) => (i === exIndex ? prepared : e)));
-                setWeights((w) => w.map((v, i) => (i === exIndex ? plannedWeight(prepared.id, 0) : v)));
+                setWeights((w) => w.map((v, i) => (i === exIndex ? plannedWeight(prepared.id, suggestedWeight(prepared)) : v)));
                 setReps((r) => r.map((v, i) => (i === exIndex ? prepared.reps : v)));
                 setSwapMsg(`הוחלף ל${prepared.name}. ההחלפה נשמרת לאימונים הבאים.`);
               }}

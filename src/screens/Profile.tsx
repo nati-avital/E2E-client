@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { allMuscles } from "../data";
+import { allMuscles, TRAIN_DAYS } from "../data";
 import { ADDRESS_OPTIONS, useG } from "../gender";
-import { exportJson, getProgram, resetAll, setAddress, setName, useStore } from "../store";
+import { exportJson, getProgram, goalOf, resetAll, setAddress, setName, useStore } from "../store";
+import { buildIcs } from "../reminders";
 import { deleteCloudData, signInWithEmail, signInWithGoogle, signOut, syncEnabled, useSync } from "../sync";
 import { ChevronIcon } from "../components/Icons";
 
@@ -59,6 +60,52 @@ function SyncCard() {
         </>
       )}
       {msg && !sync.email && <p className="small muted">{msg}</p>}
+    </section>
+  );
+}
+
+const WEEKDAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+
+/** תזכורות דרך היומן של הטלפון: אין באתר שליחת התראות כשהאפליקציה סגורה, אבל היומן עושה את זה */
+function RemindersCard() {
+  const store = useStore();
+  const [time, setTime] = useState("18:00");
+  const [msg, setMsg] = useState<string | null>(null);
+  const days = TRAIN_DAYS[goalOf(store)] ?? [];
+  return (
+    <section className="card">
+      <p className="eyebrow">תזכורות לאימון</p>
+      <p className="muted small">
+        קובץ ליומן של הטלפון, עם אירוע שבועי בימי האימון ({days.map((d) => WEEKDAYS[d]).join(", ")}) והתראה 15 דקות לפני.
+      </p>
+      <form
+        className="weight-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const ics = buildIcs(days, time);
+          if (!ics) {
+            setMsg("השעה לא תקינה.");
+            return;
+          }
+          const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "e2e-workouts.ics";
+          a.click();
+          URL.revokeObjectURL(url);
+          setMsg("הקובץ ירד. פותחים אותו כדי להוסיף את האירועים ליומן.");
+        }}
+      >
+        <input className="weight-input" type="time" required value={time} onChange={(e) => setTime(e.target.value)} aria-label="שעת האימון" />
+        <button className="btn btn-secondary" type="submit">
+          הוספה ליומן
+        </button>
+      </form>
+      {msg && (
+        <p className="small muted" role="status">
+          {msg}
+        </p>
+      )}
     </section>
   );
 }
@@ -165,6 +212,8 @@ export default function Profile({ onEditPlan, onEditQuiz }: { onEditPlan: () => 
       </section>
 
       <SyncCard />
+
+      <RemindersCard />
 
       <section className="card">
         <p className="eyebrow">הנתונים שלי</p>

@@ -8,6 +8,9 @@ export default function Progress() {
   const [input, setInput] = useState("");
   const weeklyVolume = calcVolume(store);
   const records = personalRecords(store);
+  const recovery = store.checkins.slice(-14);
+  const sleepData = recovery.map((c) => ({ label: c.date.slice(8), value: c.sleepH ?? 0 }));
+  const hrValues = recovery.map((c) => c.restingHr).filter((v): v is number => typeof v === "number");
   const recent = [...store.workouts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
   const bodyWeight = store.bodyWeights.map((b) => b.kg);
   const last = weeklyVolume[weeklyVolume.length - 1].value;
@@ -88,6 +91,19 @@ export default function Progress() {
           </button>
         </form>
       </section>
+
+      {recovery.length > 0 && (
+        <section className="card">
+          <p className="eyebrow">שינה ודופק מנוחה (בדיקות הבוקר)</p>
+          {sleepData.some((d) => d.value > 0) && <BarChart data={sleepData} unit="שעות" />}
+          {hrValues.length > 1 && (
+            <>
+              <p className="muted small">דופק מנוחה: {hrValues[hrValues.length - 1]} (הראשון: {hrValues[0]})</p>
+              <Sparkline values={hrValues} />
+            </>
+          )}
+        </section>
+      )}
 
       <section className="card">
         <p className="eyebrow">היסטוריית אימונים</p>

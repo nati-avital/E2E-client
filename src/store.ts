@@ -1,4 +1,6 @@
 import { clearDraft } from "./draft";
+import { suggestWeight } from "./suggest";
+import { assessReadiness, dayKey, validCheckIn, type CheckIn } from "./readiness";
 import { useSyncExternalStore } from "react";
 import type { Address } from "./gender";
 import {
@@ -69,6 +71,10 @@ export interface State {
   notes: string[];
   /** עברה את מסך הפתיחה (בלי להתחבר) */
   welcomed: boolean;
+  /** בדיקות בוקר שהוזנו ידנית (שינה, דופק מנוחה, HRV, אנרגיה) */
+  checkins: CheckIn[];
+  /** היום (YYYY-MM-DD) שבו נבחר אימון קל. ריק = אין */
+  lightDay: string;
 }
 
 export interface Profile {
@@ -104,6 +110,8 @@ const empty: State = {
   sinceDeload: 0,
   notes: [],
   welcomed: false,
+  checkins: [],
+  lightDay: "",
 };
 
 const asRecord = (v: unknown): Record<string, number> =>
@@ -128,6 +136,8 @@ function load(): State {
       sinceDeload: typeof parsed.sinceDeload === "number" ? parsed.sinceDeload : 0,
       notes: asStrings(parsed.notes),
       welcomed: parsed.welcomed === true,
+      checkins: Array.isArray(parsed.checkins) ? parsed.checkins.filter((c): c is CheckIn => !!c && typeof c.date === "string") : [],
+      lightDay: typeof parsed.lightDay === "string" ? parsed.lightDay : "",
     };
   } catch {
     return empty;
@@ -175,11 +185,17 @@ export function mergeRemote(remote: Partial<State>): void {
   const bodyWeights = [...state.bodyWeights, ...rb.filter((b) => !dates.has(b.date))].sort((a, b) =>
     a.date.localeCompare(b.date),
   );
+  const rc = Array.isArray(remote.checkins) ? remote.checkins : [];
+  const cdates = new Set(state.checkins.map((c) => c.date));
+  const checkins = [...state.checkins, ...rc.filter((c) => c && typeof c.date === "string" && !cdates.has(c.date))].sort((a, b) =>
+    a.date.localeCompare(b.date),
+  );
   const remoteWins = rw.length >= state.workouts.length && remote.planWeights;
   const planWeights = remoteWins ? { ...state.planWeights, ...remote.planWeights } : state.planWeights;
   if (
     workouts.length === state.workouts.length &&
     bodyWeights.length === state.bodyWeights.length &&
+    checkins.length === state.checkins.length &&
     !remoteWins &&
     !(state.muscles.length === 0 && (remote.muscles?.length ?? 0) > 0)
   )
@@ -189,6 +205,7 @@ export function mergeRemote(remote: Partial<State>): void {
     ...state,
     workouts,
     bodyWeights,
+    checkins,
     planWeights,
     planReps: remoteWins ? { ...state.planReps, ...asRecord(remote.planReps) } : state.planReps,
     profile: useRemotePlan ? { ...emptyProfile, ...remote.profile, name: state.profile.name || remote.profile?.name || "" } : state.profile,
@@ -225,12 +242,27 @@ export function relativeDate(iso: string, now = new Date()): string {
 
 export const isDeload = (s: State): boolean => s.deloadLeft > 0;
 
+/** האם נבחר אימון קל להיום (לפי בדיקת הבוקר) */
+export const isLightToday = (s: State, now = new Date()): boolean => s.lightDay === dayKey(now);
+const easy = (s: State): boolean => isDeload(s) || isLightToday(s);
+
 /** המשקל ההתחלתי של תרגיל באימון: מהתוכנית שנשמרה, ואחרת מברירת המחדל. בשבוע הורדת עומס: 90% */
 export function plannedWeight(exId: string, fallback: number, s: State = state): number {
   const base = s.planWeights[exId];
   if (base === undefined) return fallback;
-  return isDeload(s) ? Math.round(base * 0.9 * 2) / 2 : base;
+  return easy(s) ? Math.round(base * 0.9 * 2) / 2 : base;
 }
+
+/** המשקל האחרון שהוזן (ק״ג), או 0 */
+export const latestBodyKg = (s: State = state): number => s.bodyWeights[s.bodyWeights.length - 1]?.kg ?? 0;
+
+/** משקל התחלתי מוצע לתרגיל שעוד לא תועד (לפי משקל הגוף, הגובה והרמה). 0 = אין הצעה */
+export function suggestedWeight(ex: Exercise, s: State = state): number {
+  return suggestWeight(ex, { bodyKg: latestBodyKg(s), heightCm: s.profile.heightCm, level: s.profile.level });
+}
+
+/** האם כבר יש היסטוריה לתרגיל (ולכן לא מציעים משקל התחלתי) */
+export const hasWeightHistory = (exId: string, s: State = state): boolean => s.planWeights[exId] !== undefined;
 
 /** מכין אימון לביצוע: חזרות שהתקדמו, וסט אחד פחות בשבוע הורדת עומס */
 export function prepareWorkout(w: ProgramWorkout, s: State = state): ProgramWorkout {
@@ -239,7 +271,7 @@ export function prepareWorkout(w: ProgramWorkout, s: State = state): ProgramWork
     exercises: w.exercises.map((e) => ({
       ...e,
       reps: s.planReps[e.id] ?? e.reps,
-      sets: isDeload(s) ? Math.max(2, e.sets - 1) : e.sets,
+      sets: easy(s) ? Math.max(2, e.sets - 1) : e.sets,
     })),
   };
 }
@@ -317,6 +349,9 @@ export function saveWorkout(workout: ProgramWorkout, sets: SetLog[], rpe: number
         ? "זה אימון הורדת עומס: משקלים קלים יותר כדי שהגוף יתאושש. נחזור להתקדמות בהמשך."
         : "סיימת את שבוע הורדת העומס. האימון הבא חוזר למשקלים הרגילים.",
     );
+  } else if (isLightToday(state)) {
+    // אימון קל לפי בדיקת הבוקר: לא משנים את התוכנית, כדי שהמשקלים הקלים לא יורידו אותה
+    notes.push("זה היה אימון קל לפי בדיקת הבוקר, ולכן לא שינינו את המשקלים לאימון הבא.");
   } else {
     const a = adapt(workout, sets, rpe);
     Object.assign(planWeights, a.weights);
@@ -434,6 +469,23 @@ export function doneThisWeek(s: State, now = new Date()): number {
 export function addBodyWeight(kg: number): void {
   if (!Number.isFinite(kg) || kg < 20 || kg > 400) return;
   commit({ ...state, bodyWeights: [...state.bodyWeights, { date: new Date().toISOString(), kg }] });
+}
+
+/** בדיקת בוקר: מחליפה בדיקה קודמת של אותו יום. מחזירה false אם הערכים לא תקינים */
+export function addCheckin(c: Omit<CheckIn, "date">, now = new Date()): boolean {
+  if (!validCheckIn(c)) return false;
+  const date = dayKey(now);
+  const clean: CheckIn = { date, ...Object.fromEntries(Object.entries(c).filter(([, v]) => v !== undefined)) };
+  commit({ ...state, checkins: [...state.checkins.filter((x) => x.date !== date), clean].sort((a, b) => a.date.localeCompare(b.date)) });
+  return true;
+}
+
+export const todayCheckin = (s: State, now = new Date()): CheckIn | undefined => s.checkins.find((c) => c.date === dayKey(now));
+
+export const readinessToday = (s: State, now = new Date()) => assessReadiness(s.checkins, todayCheckin(s, now));
+
+export function setLightToday(on: boolean, now = new Date()): void {
+  commit({ ...state, lightDay: on ? dayKey(now) : "" });
 }
 
 export function resetAll(): void {

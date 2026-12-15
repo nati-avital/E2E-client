@@ -1,4 +1,5 @@
 import { hasDraft } from "../draft";
+import CheckinCard from "../components/CheckinCard";
 import ActivityRings from "../components/ActivityRings";
 import { Sparkline } from "../components/Charts";
 import { CheckIcon, ClockIcon, FlameIcon, PlayIcon, TrophyIcon } from "../components/Icons";
@@ -195,6 +196,8 @@ export default function Home({ completedToday, onStart, onEditPlan }: Props) {
           {last && ` האימון האחרון: ${last.title}, ${relativeDate(last.date)}.`}
         </p>
       </section>
+
+      <CheckinCard />
 
       <section {...reveal()} className="stat-tiles reveal">
         <div className="stat-tile">
