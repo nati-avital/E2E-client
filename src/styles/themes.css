@@ -142,9 +142,26 @@
 }
 
 /* פריטים נבחרים: זכוכית מוארת בגוון הראשי, עם מסגרת צבעונית */
-.theme-glass :is(.option.is-selected, .choice.is-on, .wz-card.is-on, .rpe-option.is-selected, .wz-tile.is-on) {
+.theme-glass :is(.option.is-selected, .choice.is-on, .wz-card.is-on, .rpe-option.is-selected) {
   background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.38), rgba(var(--accent-rgb), 0.12)), var(--surface);
   border-color: rgba(var(--accent-rgb), 0.85);
+}
+/* כפתור ראשי כבוי: זכוכית עמומה עם טקסט קריא */
+.theme-glass .btn-primary:disabled {
+  background: var(--glass-sheen), var(--surface);
+  color: rgba(255, 255, 255, 0.72);
+  box-shadow: var(--glass-edge);
+  opacity: 1;
+}
+/* בדירוג המאמץ הטקסט הנבחר נשאר בהיר וקריא על הזכוכית */
+.theme-glass .rpe-option.is-selected {
+  color: var(--text);
+}
+/* אריחי מגבלות: זכוכית בגוון כתום */
+.theme-glass .wz-tile.is-on {
+  background: linear-gradient(135deg, rgba(255, 176, 32, 0.34), rgba(255, 176, 32, 0.1)), var(--surface);
+  border-color: rgba(255, 176, 32, 0.85);
+  color: #ffd27a;
 }
 .theme-glass :is(.cal-day.lvl-2, .range-switch .is-on) {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 60%), var(--accent);
@@ -158,10 +175,9 @@
 .theme-glass .splash {
   background: var(--bg-image), var(--bg);
 }
-.theme-glass .tabbar-fade,
-.theme-glass .rest {
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+/* פס הכפתור הצמוד בנגן: בלי רקע אטום, כדי שהרקע הצבעוני ימשיך מתחתיו */
+.theme-glass .cta-bar {
+  background: none;
 }
 
 /* מי שביקשה פחות שקיפות, או דפדפן בלי תמיכה: משטחים אטומים וקריאים */
