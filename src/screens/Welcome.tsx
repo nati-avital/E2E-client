@@ -1,5 +1,4 @@
 import { useState, type CSSProperties } from "react";
-import LanguageSwitch from "../components/LanguageSwitch";
 import Runner from "../components/Runner";
 import { setWelcomed } from "../store";
 import { signInWithEmail, signInWithGoogle, syncEnabled } from "../sync";
@@ -30,7 +29,6 @@ export default function Welcome() {
   return (
     <div className="welcome" role="main">
       <div className="welcome-top">
-        <LanguageSwitch />
         <div className="welcome-hero" aria-hidden>
           <span className="hero-glow" />
           <span className="hero-ring" />

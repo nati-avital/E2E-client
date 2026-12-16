@@ -1,5 +1,5 @@
 {
-  "name": "E2E – Fitness",
+  "name": "E2E – מאמן כושר אישי",
   "short_name": "E2E",
   "lang": "he",
   "dir": "rtl",
@@ -30,7 +30,7 @@
       "type": "image/svg+xml"
     }
   ],
-  "description": "Personal fitness coach · מאמן כושר אישי",
+  "description": "מאמן כושר אישי: אימונים, התקדמות ותוכנית שמתעדכנת",
   "scope": "/",
   "orientation": "portrait"
 }

@@ -10,13 +10,8 @@ export type Lang = "he" | "en";
 
 const KEY = "e2e:lang";
 
+/** האפליקציה בעברית בלבד: אין בורר שפה, וגם בחירה ישנה של אנגלית שנשמרה במכשיר מתעלמים ממנה. */
 function initial(): Lang {
-  try {
-    const v = typeof localStorage === "undefined" ? null : localStorage.getItem(KEY);
-    if (v === "he" || v === "en") return v;
-  } catch {
-    /* אחסון חסום */
-  }
   return "he";
 }
 
