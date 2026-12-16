@@ -1,7 +1,7 @@
 /* E2E service worker: האפליקציה נפתחת ועובדת גם בלי רשת.
    דפים: רשת קודם, ואם אין – העותק האחרון. קבצים סטטיים: מהמטמון ומתעדכנים ברקע.
    בקשות לשרתים אחרים (Supabase וכו׳) לא נוגעים בהן. */
-const CACHE = "e2e-v3";
+const CACHE = "e2e-v4";
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", (e) => {
