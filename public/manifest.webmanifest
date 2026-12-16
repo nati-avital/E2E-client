@@ -1,5 +1,6 @@
 {
   "name": "E2E – מאמן כושר אישי",
+  "id": "/",
   "short_name": "E2E",
   "lang": "he",
   "dir": "rtl",
@@ -32,5 +33,41 @@
   ],
   "description": "מאמן כושר אישי: אימונים, התקדמות ותוכנית שמתעדכנת",
   "scope": "/",
-  "orientation": "portrait"
+  "orientation": "portrait",
+  "categories": [
+    "health",
+    "fitness",
+    "sports"
+  ],
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "/screenshots/welcome.png",
+      "sizes": "810x1440",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "מסך הפתיחה"
+    },
+    {
+      "src": "/screenshots/home.png",
+      "sizes": "810x1440",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "האימון של היום והשבוע שלי"
+    },
+    {
+      "src": "/screenshots/progress.png",
+      "sizes": "810x1440",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "התקדמות והיסטוריה"
+    },
+    {
+      "src": "/screenshots/profile.png",
+      "sizes": "810x1440",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "פרופיל והתאמת התוכנית"
+    }
+  ]
 }
