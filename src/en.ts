@@ -554,4 +554,10 @@ export const en: Record<string, string> = {
   "מנטה": "Mint",
   "שמיים": "Sky",
   "הכניסה עם Google עדיין לא הופעלה בשרת. אפשר להתחבר עם אימייל או להמשיך בלי חשבון.": "Google sign-in is not enabled on the server yet. You can sign in with email or continue without an account.",
+  "הצהרת נגישות": "Accessibility statement",
+  "מדיניות פרטיות": "Privacy policy",
+  "תנאי שימוש": "Terms of use",
+  "מחיקת חשבון": "Delete account",
+  "מידע משפטי": "Legal information",
+  "דילוג לתוכן": "Skip to content",
 };

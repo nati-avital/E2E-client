@@ -1,7 +1,7 @@
 /* E2E service worker: האפליקציה נפתחת ועובדת גם בלי רשת.
    דפים: רשת קודם, ואם אין – העותק האחרון. קבצים סטטיים: מהמטמון ומתעדכנים ברקע.
    בקשות לשרתים אחרים (Supabase וכו׳) לא נוגעים בהן. */
-const CACHE = "e2e-v1";
+const CACHE = "e2e-v2";
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", (e) => {
@@ -28,11 +28,13 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => {
+          // רק דף האפליקציה נשמר כעותק של "/". דפי המידע (נגישות, פרטיות) נשמרים לפי הכתובת שלהם.
           const copy = res.clone();
-          void caches.open(CACHE).then((c) => c.put("/", copy));
+          const key = url.pathname === "/" ? "/" : req;
+          void caches.open(CACHE).then((c) => c.put(key, copy));
           return res;
         })
-        .catch(() => caches.match("/").then((r) => r || Response.error())),
+        .catch(() => caches.match(url.pathname === "/" ? "/" : req).then((r) => r || caches.match("/")).then((r) => r || Response.error())),
     );
     return;
   }

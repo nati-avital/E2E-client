@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import Runner from "../components/Runner";
 import { setWelcomed } from "../store";
+import LegalLinks from "../components/LegalLinks";
 import { signInWithEmail, signInWithGoogle, syncEnabled } from "../sync";
 import { t } from "../i18n";
 
@@ -101,6 +102,7 @@ export default function Welcome() {
         <p className="muted small center">
           {t("האפליקציה אינה מכשיר רפואי. בהתחברות ההתקדמות נשמרת בענן ומסתנכרנת בין מכשירים.")}
         </p>
+        <LegalLinks />
       </div>
     </div>
   );

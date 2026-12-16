@@ -47,8 +47,11 @@ export default function FitnessApp() {
         )
       ) : (
         <>
+      <a className="skip-link" href="#main">
+        {t("דילוג לתוכן")}
+      </a>
       <div className="app-bg" aria-hidden />
-      <main className={`screen screen-${tab}`}>
+      <main id="main" tabIndex={-1} className={`screen screen-${tab}`}>
         {tab === "home" && (
           <Home
             completedToday={completedToday}

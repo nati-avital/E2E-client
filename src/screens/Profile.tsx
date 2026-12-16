@@ -10,6 +10,7 @@ import { getLang, t } from "../i18n";
 import { programName, workoutTitle } from "../labels";
 import PlanEditor from "../components/PlanEditor";
 import { AddressStep } from "../components/WizardSteps";
+import LegalLinks from "../components/LegalLinks";
 
 function SyncCard() {
   const g = useG();
@@ -294,6 +295,8 @@ export default function Profile({ onEditPlan, onEditQuiz }: { onEditPlan: () => 
           </button>
         </div>
       </section>
+
+      <LegalLinks />
     </div>
   );
 }
