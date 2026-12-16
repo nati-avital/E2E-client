@@ -38,9 +38,6 @@ export default function Welcome() {
         <h1 className="welcome-title reveal" style={{ "--i": 1 } as CSSProperties}>
           {t("ברוכים הבאים ל-")}<span className="welcome-brand">E2E</span>
         </h1>
-        <p className="muted reveal" style={{ "--i": 2 } as CSSProperties}>
-          {t("מאמן הכושר האישי שלך, שמתאים את האימון הבא למה שעשית.")}
-        </p>
         <ul className="welcome-points">
           {points.map((p, i) => (
             <li key={p} className="reveal" style={{ "--i": 3 + i } as CSSProperties}>
