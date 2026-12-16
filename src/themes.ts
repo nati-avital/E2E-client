@@ -30,13 +30,8 @@ export const THEMES: ThemeInfo[] = [
 
 const KEY = "e2e:theme";
 
+/** העיצוב קבוע: זכוכית נוזלית. אין בורר, ולכן גם בחירה ישנה שנשמרה במכשיר מתעלמים ממנה. */
 function initial(): string {
-  try {
-    const v = typeof localStorage === "undefined" ? null : localStorage.getItem(KEY);
-    if (v && THEMES.some((t) => t.id === v)) return v;
-  } catch {
-    /* אחסון חסום */
-  }
   return "glass";
 }
 

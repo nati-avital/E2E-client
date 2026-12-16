@@ -9,7 +9,6 @@ import { ChevronIcon } from "../components/Icons";
 import { getLang, t } from "../i18n";
 import { programName, workoutTitle } from "../labels";
 import LanguageSwitch from "../components/LanguageSwitch";
-import ThemePicker from "../components/ThemePicker";
 import PlanEditor from "../components/PlanEditor";
 import { AddressStep } from "../components/WizardSteps";
 
@@ -204,12 +203,6 @@ export default function Profile({ onEditPlan, onEditQuiz }: { onEditPlan: () => 
       <section className="card">
         <p className="eyebrow">{t("שפה")}</p>
         <LanguageSwitch />
-      </section>
-
-      <section className="card">
-        <p className="eyebrow">{t("עיצוב")}</p>
-        <p className="muted small">{t("בחרו צבעים וסגנון. השינוי מיידי ונשמר במכשיר.")}</p>
-        <ThemePicker />
       </section>
 
       {getLang() === "he" && (
